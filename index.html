@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Super Bowl prediction</title>
+<meta name="claude:search" content="A daily NFL Super Bowl prediction. It shows a playoff bracket filled from today's standings with a model's pick for every game, plus each team's title odds and how they have moved. Click any team for its stats, advanced stats, starting lineup, injuries, schedule and a note on what it needs to win. Dark, minimalist, lightly animated. Also a playoff predictor or power ranking.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='16' cy='16' rx='9' ry='15' transform='rotate(35 16 16)' fill='%23f7b718'/%3E%3C/svg%3E">
+<meta name="description" content="A Super Bowl prediction from today's NFL standings, updated every morning.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Extra+Condensed:wght@600;800&family=Saira+Semi+Condensed:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div id="home">
+<header class="in"><div class="top"><span id="date">Loading today's prediction</span><select id="jump" aria-label="Go to a team"><option value="">Go to a team</option></select></div>
+<h1 id="pick" tabindex="-1">Super Bowl prediction</h1><p class="soft sub" id="why"></p></header>
+<div id="stale" hidden><p class="in"></p></div>
+<main>
+<section class="in"><h2 id="bh">If the playoffs started today</h2><p class="soft" id="bnote"></p><div class="bracket" id="bracket"></div></section>
+<section class="in"><h2>Every team still in it</h2><p class="soft" id="moved"></p><table><thead><tr><th>Team</th><th>Make playoffs</th><th>Reach Super Bowl</th><th class="bar">Win it all</th><th>7-day change</th></tr></thead><tbody id="rows"></tbody></table><p class="soft" id="gone"></p></section>
+<section class="in"><h2>How the title odds have moved</h2><p class="soft" id="cnote"></p><svg id="chart" role="img" aria-label="Title odds over time for the five current favorites"></svg></section>
+<section class="in"><h2>How the prediction works</h2><p id="how" class="soft"></p></section>
+</main></div>
+<main id="team" hidden></main>
+<script src="app.js"></script>
+</body></html>
