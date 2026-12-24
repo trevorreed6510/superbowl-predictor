@@ -82,8 +82,28 @@ td a{font-weight:600;text-decoration:none;display:block}td small{color:var(--sof
 .man:hover{transform:scale(1.12);z-index:1}
 .extra{margin-top:10px;font-size:14px}.extra:empty{display:none}
 .games{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;margin-top:8px}
-.games div{background:#19191d;padding:8px;font-size:14px;line-height:1.3;border-top:3px solid #55555e}.games .w{border-color:var(--gold)}.games b{display:block}
+.games a{color:inherit;text-decoration:none;transition:transform .2s var(--ease),background .2s;background:#19191d;padding:8px;font-size:14px;line-height:1.3;border-top:3px solid #55555e}.games a:hover{transform:translateY(-3px);background:#26262c}.games .w{border-color:var(--gold)}.games b{display:block}
 .src a{display:inline-block;padding-block:6px;margin-right:16px;text-underline-offset:3px}
+
+/* game screens */
+.hide{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.match{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}
+.match a{background:linear-gradient(rgb(255 255 255/.08),transparent) var(--team);text-decoration:none;color:#fff;line-height:1.2;transition:filter .2s}
+.match a:nth-of-type(1){padding:20px 16px 20px calc(max(0px,(100vw - 1080px)/2) + max(12px,2vw))}.match a:nth-of-type(2){padding:20px calc(max(0px,(100vw - 1080px)/2) + max(12px,2vw)) 20px 16px;text-align:right}.match a:hover{filter:brightness(1.15)}
+.match a>*{display:block}.match b,.match strong{font:800 clamp(28px,6vw,46px)/1.05 "Saira Extra Condensed","Arial Narrow",Impact,sans-serif}.match strong{font-size:clamp(46px,11vw,84px);margin-top:10px}
+.where{padding-top:14px;font-size:15px}
+.sidehead{display:flex;justify-content:space-between;font-size:18px;margin:18px 0 6px}
+.duel{display:grid;grid-template:"a l b" auto "x x x" 5px/minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);gap:6px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.duel>b{grid-area:a;font-size:20px;line-height:1.2;font-weight:600}.duel>span{grid-area:l;text-align:center;line-height:1.25}.duel>b:nth-of-type(2){grid-area:b;text-align:right}.duel small{display:block;font-size:13px;color:var(--soft)}
+/* The two bars meet in the middle: the left one is mirrored. */
+.duel .track{grid-area:x;height:5px}.duel .track:nth-of-type(1){margin-right:calc(50% + 3px);transform:scaleX(-1)}.duel .track:nth-of-type(2){margin-left:calc(50% + 3px)}
+.win-a>b:nth-of-type(1),.win-b>b:nth-of-type(2){color:var(--gold)}.win-a .track:nth-of-type(1) i,.win-b .track:nth-of-type(2) i{background:var(--gold)}
+.note{margin-top:14px;font-size:14px}
+.odd{display:flex;gap:4px;height:14px;margin-top:18px}.odd i{background:linear-gradient(rgb(255 255 255/.12),transparent) var(--team);box-shadow:inset 0 0 0 1px rgb(255 255 255/.2)}
+.line{max-width:560px}.line .lead td{color:var(--gold)}
+.chance{margin-top:10px;font-weight:600}.chance svg{display:block;width:100%;height:150px;margin:4px 0;border-block:1px solid var(--line)}
+.score{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center;border-top:1px solid var(--line);padding:9px 0;font-variant-numeric:tabular-nums}.score>b:first-child{background:var(--team);box-shadow:inset 0 0 0 1px rgb(255 255 255/.16);text-align:center;padding:3px 0}.score small{display:block;color:var(--soft);font-size:13px}
+.form{display:flex;gap:6px;margin-bottom:12px}.form a{width:44px;height:44px;display:grid;place-items:center;text-decoration:none;font-weight:600;background:#26262c;transition:transform .2s var(--ease)}.form a:hover{transform:translateY(-3px)}.form .W{background:var(--gold);color:#17130a}
 
 @media(max-width:700px){.tile.won{outline-width:3px}.two,.needs{grid-template-columns:minmax(0,1fr);gap:18px}.two{gap:0}td,th{font-size:14px;padding-inline:3px}th{font-size:13px}.bar{width:18%}.bar i{width:calc(var(--w)*44px)}}
 
@@ -94,21 +114,23 @@ td a{font-weight:600;text-decoration:none;display:block}td small{color:var(--sof
  @keyframes rock{0%{transform:rotate(0)}25%{transform:rotate(-14deg)}55%{transform:rotate(10deg)}80%{transform:rotate(-4deg)}to{transform:rotate(0)}}
  @keyframes sweep{to{transform:translateX(70px)}}
  @keyframes spark{0%{opacity:0;transform:rotate(var(--a)) translateY(-14px)}35%{opacity:1}to{opacity:0;transform:rotate(var(--a)) translateY(-48px)}}
- h1,.sub,.hero,.needs li,.games div{animation:rise .5s var(--ease) both}
+ h1,.sub,.hero,.needs li,.games a,.match a,.score{animation:rise .5s var(--ease) both}
  .round>*{animation:rise .5s var(--ease) both;animation-delay:calc(var(--r)*140ms)}
- .needs li,.games div{animation-delay:calc(var(--i,0)*50ms)}
+ .needs li,.games a,.score{animation-delay:calc(var(--i,0)*50ms)}
  @keyframes gold{from{outline-color:transparent}}
  .tile.won{animation:gold .5s calc(var(--r)*140ms + 400ms) both}
  @keyframes pop{from{opacity:0;scale:.4}}
  .man{animation:pop .4s var(--ease) both;animation-delay:calc(var(--i)*45ms)}
  .bar i,.track i{animation:growx .8s var(--ease) both;animation-delay:calc(var(--i,0)*30ms)}
  #chart .l{stroke-dasharray:1;animation:draw 1.2s var(--ease) both}
- .wait i,.wait .l,.wait .man{animation-play-state:paused!important}
+ .chance svg{animation:wipe 1.2s var(--ease) both}
+ @keyframes wipe{from{clip-path:inset(0 100% 0 0)}}
+ .wait svg,.wait.score,.wait i,.wait .l,.wait .man{animation-play-state:paused!important}
  .cup.go .ball{animation:rock .9s var(--ease)}
  .cup.go .shine{animation:sweep .8s .1s ease-in-out}
  .cup.go .spark{animation:spark .8s calc(var(--n)*25ms) ease-out}
  ::view-transition-group(team){animation-duration:.4s;animation-timing-function:var(--ease)}
  ::view-transition-old(root),::view-transition-new(root){animation-duration:.25s}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important}.tile:hover,.tile:active,.man:hover,.back:hover span{transform:none}#rows tr:hover td:first-child{padding-left:4px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.tile:hover,.tile:active,.man:hover,.games a:hover,.form a:hover,.back:hover span{transform:none}#rows tr:hover td:first-child{padding-left:4px}}
 @media(max-width:700px){.sides{grid-template-columns:minmax(0,1fr)}}
