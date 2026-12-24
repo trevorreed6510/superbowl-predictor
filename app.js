@@ -49,28 +49,71 @@ $('bnote').textContent = 'The gold box marks the predicted winner. Click any tea
   const mv = best.filter(t => T[t].day != null).sort((a, b) => T[b].day - T[a].day), up = mv[0], dn = mv[mv.length - 1];
   $('moved').textContent = !mv.length ? '' : T[up].day < .005 && T[dn].day > -.005 ? `Title odds haven't moved since ${short(d.prev)}.` : `Since ${short(d.prev)}, the ${T[up].name} gained the most (${pt(T[up].day)} points) and the ${T[dn].name} lost the most (${pt(T[dn].day)}).`;
   const first = d.history.findIndex(e => !e.backfilled);
-  $('cnote').textContent = 'Chance of winning the Super Bowl for the five current favorites.' + (first > 0 ? ` Points before ${short(d.history[first].date)} were worked out afterward, using only the games played by then.` : '');
+  $('cnote').textContent = 'Chance of winning the Super Bowl. Pick up to eight teams to compare.' + (first > 0 ? ` Points before ${short(d.history[first].date)} were worked out afterward, using only the games played by then.` : '');
   $('how').textContent = `Each team gets a rating from its point margins this season, adjusted for opponents and home field. The model then plays the remaining games and the playoffs ${d.runs.toLocaleString('en-US')} times, using the NFL's seeding tiebreakers, and counts how often each team wins. When a team's quarterback changes, its rating moves by the gap between the two, based on their play over the last three seasons and ESPN's expected return dates. Other injuries, trades and resting starters aren't included. Tested on games from 2022 to 2025, it picked about two out of three winners. Data comes from ESPN and nflverse and refreshes each morning.`;
-  const ro = new ResizeObserver(() => chart(best.slice(0, 5)));
+  picker(best, inIt);
+  const ro = new ResizeObserver(chart);
   ro.observe($('chart'));
 };
 
-const chart = lead => {
-  const s = $('chart'), T = D.teams, H = D.history, W = s.clientWidth, h = 290, L = 36, R = 74;
+// Teams on the chart. Each keeps its color while it stays on; the choice is remembered in this browser.
+const INK = ['#f7b718', '#f6f4ee', '#5ea3ff', '#ff7a66', '#35c2a5', '#b78bff', '#ff8fc7', '#a6d854'], KEY = 'chart-teams';
+let slots = [], fresh = new Set();
+const shown8 = () => slots.filter(Boolean);
+const toggle = t => {
+  const i = slots.indexOf(t);
+  if (i >= 0) slots[i] = null;
+  else { const free = INK.findIndex((_, n) => !slots[n]); if (free < 0) return; slots[free] = t; fresh.add(t); }
+};
+const picker = (best, alive) => {
+  const top = best.slice(0, 5), name = t => D.teams[t].name;
+  const save = v => { try { v ? localStorage.setItem(KEY, JSON.stringify(v)) : localStorage.removeItem(KEY); } catch {} };
+  const start = list => { slots = []; list.forEach(toggle); };
+  let saved; try { saved = JSON.parse(localStorage.getItem(KEY)); } catch {}
+  start(Array.isArray(saved) && saved.some(t => D.teams[t]) ? saved.filter(t => D.teams[t]) : top);
+  const gone = best.filter(t => !alive.includes(t)).sort((a, b) => name(a) < name(b) ? -1 : 1);
+  $('chips').innerHTML = [...alive, ...gone].map(t => `<button type="button" data-t="${esc(t)}">${esc(name(t))}</button>`).join('');
+  $('addgone').innerHTML = '<option value="">Add an eliminated team</option>' + gone.map(t => `<option value="${esc(t)}">${esc(name(t))}</option>`).join('');
+  $('addgone').hidden = !gone.length;
+  const paintChips = () => {
+    const full = shown8().length >= INK.length;
+    $('chips').querySelectorAll('button').forEach(c => {
+      const i = slots.indexOf(c.dataset.t), on = i >= 0;
+      c.setAttribute('aria-pressed', on); c.style.setProperty('--c', on ? INK[i] : ''); c.disabled = full && !on;
+      c.hidden = !on && gone.includes(c.dataset.t);
+    });
+    $('addgone').disabled = full;
+    $('limit').textContent = full ? 'That\u2019s the most that fit. Remove one to add another.' : '';
+  };
+  const change = (t, list) => { list ? start(list) : toggle(t); save(list ? null : shown8()); paintChips(); chart(); };
+  $('chips').addEventListener('click', e => { const c = e.target.closest('button'); if (c) change(c.dataset.t); });
+  $('addgone').addEventListener('change', e => { const t = e.target.value; e.target.value = ''; if (t && !slots.includes(t)) change(t); });
+  $('reset').addEventListener('click', () => change(null, top));
+  const lift = t => $('chart').querySelectorAll('[data-l]').forEach(p => p.classList.toggle('dim', Boolean(t) && p.dataset.l !== t));
+  const over = e => { const t = e.target.closest?.('button')?.dataset.t; lift(slots.includes(t) ? t : ''); };
+  $('chips').addEventListener('pointerover', e => e.pointerType === 'mouse' && over(e));
+  $('chips').addEventListener('pointerleave', () => lift());
+  paintChips();
+};
+
+const chart = () => {
+  const s = $('chart'), T = D.teams, H = D.history, W = s.clientWidth, h = 290, L = 36, R = 86, lead = shown8();
   if (!W) return;
-  const t0 = +day(H[0].date), end = H[H.length - 1], t1 = +day(end.date), hi = Math.max(.1, ...H.flatMap(e => lead.map(t => e.title[t]))) * 1.08;
-  const X = e => L + (W - L - R) * (t1 > t0 ? (day(e.date) - t0) / (t1 - t0) : 1), Y = v => h - 28 - (h - 44) * v / hi, step = hi > .5 ? .2 : hi > .25 ? .1 : .05;
-  const shade = t => ['#f7b718', '#f6f4ee', '#6fb1e0', '#d98a7a', '#9a978f'][lead.indexOf(t)];
+  s.setAttribute('aria-label', lead.length ? 'Title odds over time for the ' + lead.map(t => T[t].name).join(', ') : 'No teams picked');
+  if (!lead.length) { s.innerHTML = `<text x="${W / 2}" y="${h / 2}" text-anchor="middle" fill="#b3b0a7" font-size="16">Pick a team above to see its line.</text>`; return; }
+  const t0 = +day(H[0].date), end = H[H.length - 1], t1 = +day(end.date), hi = Math.max(.02, ...H.flatMap(e => lead.map(t => e.title[t]))) * 1.08;
+  const X = e => L + (W - L - R) * (t1 > t0 ? (day(e.date) - t0) / (t1 - t0) : 1), Y = v => h - 28 - (h - 44) * v / hi, step = [.005, .01, .02, .05, .1, .2].find(n => hi / n <= 6);
+  const shade = t => INK[slots.indexOf(t)];
   let o = '';
-  for (let v = 0; v <= hi; v += step) o += `<path d="M${L} ${Y(v)}H${W - R}" stroke="#232328"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" fill="#b3b0a7">${Math.round(v * 100)}%</text>`;
+  for (let v = 0; v <= hi; v += step) o += `<path d="M${L} ${Y(v)}H${W - R}" stroke="#232328"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" fill="#b3b0a7">${+(v * 100).toFixed(1)}%</text>`;
   let last = -99;
   const ys = lead.map(t => [t, Y(end.title[t])]).sort((a, b) => a[1] - b[1]).map(([t, y]) => [t, last = Math.max(y, last + 16)]);
   for (let i = ys.length - 1, lim = h - 28; i >= 0; i--, lim -= 16) ys[i][1] = Math.min(ys[i][1], lim);
-  [...lead].reverse().forEach(t => { const g = t === lead[0]; o += `<path class="l" pathLength="1" d="M${H.map(e => X(e) + ' ' + Y(e.title[t])).join('L')}" fill="none" stroke="${shade(t)}" stroke-width="${g ? 4 : 2}" stroke-linejoin="round"/>`; });
-  ys.forEach(([t, y]) => { o += `<text x="${W - R + 8}" y="${y + 4}" fill="${shade(t)}" font-weight="600">${esc(T[t].name)}</text>`; });
+  lead.forEach(t => { o += `<path data-l="${esc(t)}"${fresh.has(t) ? ' class="l"' : ''} pathLength="1" d="M${H.map(e => X(e) + ' ' + Y(e.title[t])).join('L')}" fill="none" stroke="${shade(t)}" stroke-width="3" stroke-linejoin="round"/>`; });
+  ys.forEach(([t, y]) => { o += `<text data-l="${esc(t)}" x="${W - R + 8}" y="${y + 4}" fill="${shade(t)}" font-weight="600">${esc(T[t].name)}</text>`; });
   o += `<text x="${L}" y="${h - 6}" fill="#b3b0a7">${short(H[0].date)}</text>` + (H.length > 1 ? `<text x="${W - R}" y="${h - 6}" text-anchor="end" fill="#b3b0a7">${short(end.date)}</text>` : '');
   s.innerHTML = o;
-  setTimeout(() => s.classList.contains('wait') || s.classList.add('drawn'), 1400);
+  if (!s.classList.contains('wait')) fresh = new Set();
 };
 
 const fmt = (v, f) => { if (f === '%') return (v * 100).toFixed(1) + '%'; const n = +v.toFixed(+f.slice(-1)); return (f[0] === '+' && n > 0 ? '+' : n < 0 ? '\u2212' : '') + Math.abs(n).toFixed(+f.slice(-1)); };
@@ -88,9 +131,9 @@ const formation = (rows, spots) => {
     const s = spots[r.pos]?.[used[r.pos] = (used[r.pos] ?? -1) + 1];
     if (!s) { extra.push(`${r.pos === 'NB' ? 'Extra corner on passing downs' : r.pos}: ${r.name}`); return ''; }
     if (r.next) extra.push(`In for ${r.name}: ${r.next}`);
-    const last = r.name.replace(/ (Jr\.|Sr\.|I{2,3}|IV|V)$/, '').match(/((St\.|Van|Von|De|Del|La|Le) )?\S+$/)[0];
+    const cut = r.name.indexOf(' '), first = r.name.slice(0, cut), last = r.name.slice(cut + 1).replace(/ (Jr\.|Sr\.|I{2,3}|IV|V)$/, '');
     const full = `${r.name}, ${s[0].toLowerCase()}${r.status ? ', ' + r.status.toLowerCase() : ''}`;
-    return `<div class="man${r.status ? ' hurt' : ''}" style="left:${s[1]}%;top:${s[2] * 100}px;--i:${i}" title="${esc(full)}"><b aria-hidden="true">${mark}</b><span${last.length > 13 ? ' class="long"' : ""} aria-label="${esc(full)}">${esc(last)}<small>${SHORT[r.pos] || r.pos}</small></span></div>`;
+    return `<div class="man${r.status ? ' hurt' : ''}" style="left:${s[1]}%;top:${s[2] * 114}px;--i:${i}" title="${esc(full)}"><b aria-hidden="true">${mark}</b><span${last.length > 13 ? ' class="long"' : ""} aria-label="${esc(full)}">${esc(first)}<br>${esc(last)}<small>${SHORT[r.pos] || r.pos}</small></span></div>`;
   }).join('');
   return `<div class="field ${mark === 'O' ? 'off' : 'def'}">${men}</div><p class="soft extra">${extra.map(e => esc(e)).join('<br>')}</p>`;
 };

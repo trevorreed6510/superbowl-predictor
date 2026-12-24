@@ -49,6 +49,14 @@ td a{font-weight:600;text-decoration:none;display:block}td small{color:var(--sof
 #gone{margin-top:16px;max-width:none}#gone a{display:inline-block;padding:8px 6px;color:var(--ink);text-underline-offset:4px;text-decoration-color:#66666f}#gone a:hover{text-decoration-color:var(--gold)}
 #chart{width:100%;height:290px;display:block;margin-top:12px;font:13px "Saira Semi Condensed",Arial,sans-serif}
 
+#chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+#chips button,#reset{background:none;color:var(--soft);border:1px solid #45454c;border-radius:6px;min-height:44px;padding:0 13px;font:600 15px "Saira Semi Condensed",Arial,sans-serif;cursor:pointer;transition:color .2s,border-color .2s,transform .2s var(--ease)}
+#chips button[aria-pressed=true]{color:var(--c);border-color:var(--c);box-shadow:inset 0 -3px var(--c)}
+#chips button:hover:enabled,#reset:hover{color:var(--ink);border-color:var(--ink);transform:translateY(-1px)}#chips button[aria-pressed=true]:hover{color:var(--c);border-color:var(--c)}
+#chips button:disabled{opacity:.4;cursor:default}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:10px}.tools select{max-width:230px;border-color:#45454c;border-radius:6px;font-size:16px}
+#chart [data-l]{transition:opacity .2s}#chart .dim{opacity:.18}
+
 /* team screen */
 .back{display:inline-flex;align-items:center;min-height:44px;font-size:20px;text-decoration:none;gap:8px}.back span{transition:transform .25s var(--ease)}.back:hover span{transform:translateX(-5px)}
 .hero{color:#fff;border-bottom:5px solid;margin-top:10px;padding-block:22px 18px}
@@ -64,7 +72,7 @@ td a{font-weight:600;text-decoration:none;display:block}td small{color:var(--sof
 .track{grid-column:1/-1;height:4px;background:var(--dim)}.track i{display:block;height:100%;background:#85837c;transform-origin:left}.good .track i{background:var(--gold)}
 .key{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:4px}.key b{margin-right:4px}.key .o{color:#ff6b62}.key .x{color:#7ba6ff}.key .y{color:#ffd05e}
 .sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 44px;margin-bottom:10px}
-.field{position:relative;height:296px;container-type:inline-size;border:solid var(--line);border-width:1px 0}
+.field{position:relative;height:346px;container-type:inline-size;border:solid var(--line);border-width:1px 0}
 .man{position:absolute;width:0;height:0;margin-top:18px;transition:transform .25s var(--ease)}
 .man>b{position:absolute;transform:translateX(-50%);font:700 22px/1 Arial,Helvetica,sans-serif;color:#ff6b62}.def b{color:#7ba6ff}
 .man>span{position:absolute;top:25px;transform:translateX(-50%);text-align:center;white-space:nowrap;font:600 clamp(13px,3.5cqw,17px)/1.15 "Saira Extra Condensed","Arial Narrow",Arial,sans-serif}
@@ -94,7 +102,7 @@ td a{font-weight:600;text-decoration:none;display:block}td small{color:var(--sof
  @keyframes pop{from{opacity:0;scale:.4}}
  .man{animation:pop .4s var(--ease) both;animation-delay:calc(var(--i)*45ms)}
  .bar i,.track i{animation:growx .8s var(--ease) both;animation-delay:calc(var(--i,0)*30ms)}
- #chart:not(.drawn) .l{stroke-dasharray:1;animation:draw 1.2s var(--ease) both}
+ #chart .l{stroke-dasharray:1;animation:draw 1.2s var(--ease) both}
  .wait i,.wait .l,.wait .man{animation-play-state:paused!important}
  .cup.go .ball{animation:rock .9s var(--ease)}
  .cup.go .shine{animation:sweep .8s .1s ease-in-out}
