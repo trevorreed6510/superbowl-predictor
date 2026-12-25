@@ -28,7 +28,7 @@ const home = () => {
   $('why').textContent = done ? '' : `The ${T[S.pick].name} win the whole thing in ${pct(T[S.pick].title)} of simulated seasons.` + (best[0] !== S.pick ? ` The ${T[best[0]].name} have the best overall odds at ${pct(T[best[0]].title)}, but lose in this bracket.` : '');
   if (Date.now() - new Date(d.updated) > 30 * 36e5 && !done) { $('stale').hidden = false; $('stale').firstChild.textContent = `This was last updated ${short(d.updated)}, so newer results may be missing.`; }
   if (d.seasonOver) $('bh').textContent = 'The playoff bracket';
-$('bnote').textContent = 'The gold box marks the predicted winner. Click any team for its full screen.';
+$('bnote').textContent = 'The gold box marks the predicted winner. Click a round for its games and predicted scores, or a team for its full screen.';
 
   const tile = (g, t) => { const won = g.pick === t, odds = won ? g.prob : 1 - g.prob;
     return `<a href="${link(t)}" data-t="${esc(t)}" class="tile${won ? ' won' : ''}" style="--team:${C[t][0]}" aria-label="${esc(T[t].city + ' ' + T[t].name)}, seed ${seed(t)}${won ? ', picked to win' : ''}"><small>${seed(t)}</small><b>${esc(t)}</b><small>${g.final ? (won ? 'won' : 'lost') : pct(odds)}</small></a>`; };
@@ -36,7 +36,7 @@ $('bnote').textContent = 'The gold box marks the predicted winner. Click any tea
   const low = g => Math.min(seed(g.home), seed(g.away));
   const side = c => [[...B[c].wild].reverse(), [...B[c].div].sort((a, b) => low(a) - low(b)), [B[c].final]].map((gs, r) => `<div class="round" style="--r:${r}">${gs.map(game).join('')}</div>`);
   $('bracket').innerHTML = '<div class="conf">AFC</div><div class="conf mid"></div><div class="conf">NFC</div>'
-    + ['Wild card', 'Division', 'AFC title', 'Super Bowl', 'NFC title', 'Division', 'Wild card'].map(h => `<div class="cols">${h}</div>`).join('')
+    + [['AFC', 'wild'], ['AFC', 'div'], ['AFC', 'final'], ['super'], ['NFC', 'final'], ['NFC', 'div'], ['NFC', 'wild']].map(([c, k]) => { const key = k ? `${c}-${k}` : c, R = roundOf(key.toUpperCase()); return `<a class="cols" href="${R.games.length > 1 ? '#playoff-' + key.toLowerCase() : gameLink(R, 0)}" aria-label="${esc(R.name)}, see the tale of the tape">${k === 'wild' ? 'Wild card' : k === 'div' ? 'Division' : k ? c + ' title' : 'Super Bowl'}</a>`; }).join('')
     + side('AFC').join('') + `<div class="round super" style="--r:3">${cup}<div class="game">${tile(S, S.home)}${tile(S, S.away)}</div></div>` + side('NFC').reverse().join('');
 
   const inIt = best.filter(t => !isOut(t)), max = T[best[0]].title || 1;
@@ -50,7 +50,7 @@ $('bnote').textContent = 'The gold box marks the predicted winner. Click any tea
   $('moved').textContent = !mv.length ? '' : T[up].day < .005 && T[dn].day > -.005 ? `Title odds haven't moved since ${short(d.prev)}.` : `Since ${short(d.prev)}, the ${T[up].name} gained the most (${pt(T[up].day)} points) and the ${T[dn].name} lost the most (${pt(T[dn].day)}).`;
   const first = d.history.findIndex(e => !e.backfilled);
   $('cnote').textContent = 'Chance of winning the Super Bowl. Pick up to eight teams to compare.' + (first > 0 ? ` Points before ${short(d.history[first].date)} were worked out afterward, using only the games played by then.` : '');
-  $('how').textContent = `Each team gets a rating from its point margins this season, adjusted for opponents and home field. The model then plays the remaining games and the playoffs ${d.runs.toLocaleString('en-US')} times, using the NFL's seeding tiebreakers, and counts how often each team wins. When a team's quarterback changes, its rating moves by the gap between the two, based on their play over the last three seasons and ESPN's expected return dates. Other injuries, trades and resting starters aren't included. Tested on games from 2022 to 2025, it picked about two out of three winners. Data comes from ESPN and nflverse and refreshes each morning.`;
+  $('how').textContent = `Each team gets a rating from its point margins this season, adjusted for opponents and home field. The model then plays the remaining games and the playoffs ${d.runs.toLocaleString('en-US')} times, using the NFL's seeding tiebreakers, and counts how often each team wins. When a team's quarterback changes, its rating moves by the gap between the two, based on their play over the last three seasons and ESPN's expected return dates. Other injuries, trades and resting starters aren't included. Predicted scores combine that margin with how many points each team's games usually have. Tested on games from 2022 to 2025, it picked about two out of three winners, and its scores missed by about seven points a team. Data comes from ESPN and nflverse and refreshes each morning.`;
   picker(best, inIt);
   const ro = new ResizeObserver(chart);
   ro.observe($('chart'));
@@ -161,7 +161,7 @@ ${hurt.length ? `<h3>Who is hurt</h3><div class="two">${hurt.map(i => `<div clas
 };
 
 // Game screens. Pairs are always [away, home].
-let G;
+let G, Q;
 const vs = (label, a, b, av, bv, better, note = '') => {
   // Bars share one scale; the better side is gold.
   const top = Math.max(Math.abs(av), Math.abs(bv)) || 1, win = av === bv ? '' : (better === 'low' ? av < bv : av > bv) ? 'a' : 'b';
@@ -171,12 +171,47 @@ const when = g => { const d = new Date(g.date); return g.tbd ? day(g.date).toLoc
 const roundName = g => g.type === 3 ? {1: 'Wild card', 2: 'Division round', 3: 'Conference title', 5: 'Super Bowl'}[g.week] || 'Playoffs' : 'Week ' + g.week;
 const findGame = id => {
   for (const [t, p] of Object.entries(P.teams)) { const g = p.schedule.find(g => g.id === id && g.home); if (g) return {g, home: t, away: g.opp}; }
-  // Neutral-site games still have a listed home team, so this only catches gaps in the data.
   return null;
 };
-const top = (away, home, g, mid, side) => {
-  const T = D.teams, club = (t, i) => `<a href="${link(t)}" style="--team:${C[t][0]}"><span>${esc(T[t].city)}</span><b>${esc(T[t].name)}</b><small>${esc(T[t].record)} this season</small><strong>${side[i]}</strong></a>`;
-  return `<header class="match" id="hero"><h1 class="hide" tabindex="-1" id="tname">${esc(T[away].name)} at ${esc(T[home].name)}</h1>${club(away, 0)}${club(home, 1)}</header><p class="in soft where">${esc([roundName(g), when(g), g.venue, !g.score && g.tv].filter(Boolean).join(' \u00b7 '))}</p>${mid}`;
+// Playoff rounds in the bracket: AFC-WILD, NFC-DIV, AFC-FINAL, SUPER and so on.
+const roundOf = key => {
+  const [c, k] = key.split('-'), B = D.bracket;
+  if (key === 'SUPER') return {key, name: 'Super Bowl', games: [B.super]};
+  const list = B[c]?.[k?.toLowerCase()], name = {WILD: 'wild card round', DIV: 'division round', FINAL: 'title game'}[k];
+  return list && name ? {key, conf: c, name: `${c} ${name}`, games: [list].flat()} : null;
+};
+const title = ({g, home, away}) => `${D.teams[away].name} ${g.neutral ? 'vs.' : 'at'} ${D.teams[home].name}`;
+const real = b => b.id && P ? findGame(b.id) : null;
+const gameLink = (R, i) => R.games[i].id ? '#game-' + esc(R.games[i].id) : `#playoff-${R.key.toLowerCase()}${R.games.length > 1 ? '-' + (i + 1) : ''}`;
+// A bracket game in the same shape as a schedule game, so both use one tale of the tape.
+const projected = (R, i) => {
+  const b = R.games[i], at = R.key === 'SUPER' ? 'Neutral field' : P.teams[b.home].schedule.filter(g => g.home && g.where === 'vs').map(g => g.venue)[0];
+  return {home: b.home, away: b.away, g: {type: 3, projected: true, neutral: R.key === 'SUPER', name: R.name, venue: at, prob: b.pick === b.home ? b.prob : 1 - b.prob, by: b.by, pred: b.pred, why: b.why, qbs: b.qbs, chance: b.chance}};
+};
+const points = v => { const n = Math.abs(v).toFixed(1).replace('.0', ''); return `${n} point${n === '1' ? '' : 's'}`; };
+// One line on what decides the pick. `why` is [team rating, quarterback changes, home field] for the home team.
+const reason = ({g, home, away}) => {
+  const T = D.teams, w = g.by >= 0 ? home : away, l = w === home ? away : home, s = w === home ? 1 : -1;
+  const parts = g.why.map((v, i) => ({i, v: v * s})), plus = parts.filter(p => p.v >= .5).sort((a, b) => b.v - a.v), minus = parts.filter(p => p.v <= -.5).sort((a, b) => a.v - b.v)[0];
+  if (!plus.length) return `Almost nothing separates these teams, so this pick is close to a coin flip.`;
+  const good = [`they've been the better team this season, worth ${points(plus[0].v)}`, `quarterback changes help them by ${points(plus[0].v)}`, `they're at home, worth ${points(plus[0].v)}`][plus[0].i];
+  const bad = minus && [`The ${T[l].name} have been the better team this season, which takes back ${points(minus.v)}`, `Quarterback changes give back ${points(minus.v)}`, `Home field gives the ${T[l].name} ${points(minus.v)} back`][minus.i];
+  return `The ${T[w].name} get the pick mostly because ${good}.${bad ? ` ${bad}.` : ''}`;
+};
+const upset = ({g, home, away}) => {
+  const dog = g.prob >= .5 ? away : home, p = Math.min(g.prob, 1 - g.prob), word = p >= .45 ? 'Toss-up' : p >= .35 ? 'Upset watch' : p >= .2 ? 'Upset possible' : 'Upset unlikely';
+  return {word, html: `<div class="upset"><div><b>${word}</b><span>${esc(D.teams[dog].name)} win ${pct(p)} of the time</span></div><div class="track"><i style="width:${p * 200}%"></i></div></div>`};
+};
+const top = (away, home, g, side, sub) => {
+  const T = D.teams, club = (t, i) => `<a href="${link(t)}"${side[i] > side[1 - i] ? ' class="won"' : ''} style="--team:${C[t][0]}"><span>${esc(T[t].city)}</span><b>${esc(T[t].name)}</b><small>${esc(T[t].record)} this season</small><strong>${side[i]}</strong>${sub ? `<small>${sub[i]}</small>` : ''}</a>`;
+  return `<header class="match" id="hero"><h1 class="hide" tabindex="-1" id="tname">${esc(title({g, home, away}))}</h1>${club(away, 0)}${club(home, 1)}</header><p class="in soft where">${esc((g.projected ? [g.name, 'projected matchup', g.venue] : [roundName(g), when(g), g.venue, !g.score && g.tv]).filter(Boolean).join(' \u00b7 '))}</p>`;
+};
+
+// Only games with a prediction saved before kickoff have this.
+const versus = (away, home, g, [as, hs]) => {
+  const s = Q?.[g.id], T = D.teams; if (!s) return '';
+  const w = s.prob >= .5 ? home : away, right = as !== hs && (hs > as) === (w === home), row = (name, a, h, c = '') => `<tr${c}><td>${name}</td><td>${a}</td><td>${h}</td></tr>`;
+  return `<section class="in"><h2>Predicted vs. actual</h2><p class="blurb">The model gave the ${esc(T[w].name)} a ${pct(Math.max(s.prob, 1 - s.prob))} chance, and ${as === hs ? 'the game ended in a tie' : right ? 'got it right' : `the ${esc(T[w === home ? away : home].name)} won instead`}.</p><table class="line"><thead><tr><th>Score</th><th>${esc(T[away].name)}</th><th>${esc(T[home].name)}</th></tr></thead><tbody>${row('Predicted', s.pred[1], s.pred[0])}${row('Actual', as, hs, ' class="lead"')}</tbody></table><p class="soft note">Predicted ${short(s.made)}, before kickoff.</p></section>`;
 };
 
 const recapView = ({g, home, away}, r) => {
@@ -201,11 +236,11 @@ const recapView = ({g, home, away}, r) => {
   const story = w < 0 ? `The ${names[0]} and ${names[1]} tied ${as}\u2013${hs}.` : `The ${names[w]} beat the ${names[l]} ${Math.max(as, hs)}\u2013${Math.min(as, hs)}${ot ? ' in overtime' : ''}. ${said ? `They ${said}.` : `The ${names[l]} had the edge in most of the stats, but not on the scoreboard.`}${low < .25 ? ` At one point they had only ${low < .01 ? 'a 1% or lower' : `a ${pct(low)}`} chance to win.` : ''}`;
   const qs = Math.max(...r.lines.map(x => x.length)), quarter = q => q > 4 ? 'OT' : 'Q' + q;
   const line = i => `<tr${w === i ? ' class="lead"' : ''}><td>${esc(names[i])}</td>${Array.from({length: qs}, (_, q) => `<td>${r.lines[i][q] ?? 0}</td>`).join('')}<td><b>${r.score[i]}</b></td></tr>`;
-  $('team').innerHTML = top(away, home, g, '', r.score)
+  $('team').innerHTML = top(away, home, g, r.score)
     + `<section class="in"><h2>What happened</h2><p class="blurb">${esc(story)}</p>
 <table class="line"><thead><tr><th>Team</th>${Array.from({length: qs}, (_, q) => `<th>${quarter(q + 1)}</th>`).join('')}<th>Final</th></tr></thead><tbody>${line(0)}${line(1)}</tbody></table>
 ${r.chance.length > 5 ? `<h3>Who was winning</h3><p class="soft">Each team's chance to win as the game went on.</p>${chanceChart(r.chance, names)}` : ''}</section>
-<section class="in"><h2>Team stats</h2><div class="sidehead"><b>${esc(names[0])}</b><b>${esc(names[1])}</b></div>${rows.map(([label, k, f, better]) => vs(label, text(k, S[k][0]), text(k, S[k][1]), f(S[k][0]), f(S[k][1]), better)).join('')}</section>
+${versus(away, home, g, r.score)}<section class="in"><h2>Team stats</h2><div class="sidehead"><b>${esc(names[0])}</b><b>${esc(names[1])}</b></div>${rows.map(([label, k, f, better]) => vs(label, text(k, S[k][0]), text(k, S[k][1]), f(S[k][0]), f(S[k][1]), better)).join('')}</section>
 <section class="in"><h2>Top players</h2><div class="two">${r.stars.map((s, i) => `<div><h3>${esc(names[i])}</h3>${s.map(([cat, who, what]) => `<div class="row pair"><span>${esc(who)}<small>${esc(cat)}</small></span><b>${esc(what)}</b></div>`).join('')}</div>`).join('')}</div></section>
 <section class="in"><h2>Every score</h2>${r.scoring.map(([t, q, c, what, a, h], i) => `<div class="score" style="--i:${Math.min(i, 12)};--team:${C[t]?.[0]}"><b>${esc(t)}</b><span>${esc(what)}<small>${quarter(q)}, ${esc(c)} left</small></span><b>${a}\u2013${h}</b></div>`).join('')}</section>
 <section class="in soft"><p>Box score from ESPN.</p></section>`;
@@ -216,63 +251,99 @@ const chanceChart = (c, names) => {
   return `<div class="chance"><span>${esc(names[0])}</span><svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30H100" stroke="#45454c" stroke-dasharray="1.5 1.5" vector-effect="non-scaling-stroke"/><path d="M${pts}" fill="none" stroke="#f7b718" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg><span>${esc(names[1])}</span></div>`;
 };
 
+const duels = (away, home, keys) => keys.map(k => {
+  const m = [...P.basic, ...P.advanced].find(m => m[0] === k), [av, ar] = P.teams[away].stats[k], [hv, hr] = P.teams[home].stats[k];
+  return vs(m[1], fmt(av, m[4]), fmt(hv, m[4]), 33 - ar, 33 - hr, 'high', `${nth(ar)} vs ${nth(hr)}`);
+}).join('');
+// What each offense does against the other defense. For reading only: none of this is in the odds.
+const schemes = (away, home) => {
+  const epa = v => fmt(v, '+2');
+  const col = (o, d) => {
+    const A = P.teams[o], B = P.teams[d], on = esc(D.teams[o].name), dn = esc(D.teams[d].name);
+    const clash = [['Passing game', 'pass_epa', 'def_pass_epa'], ['Running game', 'rush_epa', 'def_rush_epa']].map(([n, a, b]) => { const x = A.stats[a][1], y = B.stats[b][1]; return `<div class="row pair"><span>${n}<small>${on} offense ${nth(x)}, ${dn} defense ${nth(y)}</small></span><b>${Math.abs(x - y) < 5 ? 'Even' : `Edge ${x < y ? on : dn}`}</b></div>`; }).join('');
+    const S = A.schemes || {}, R = B.schemes || {}, odd = (user, other) => Math.abs(user.use[1] - 16.5) + Math.abs(other.vs[1] - 16.5); // how far from average
+    const own = [['play_action', 'Play-action', 'passes'], ['motion', 'Motion before the snap', 'plays'], ['deep', 'Throws of 15+ yards', 'passes']].filter(([k]) => S[k] && R[k]?.vs).map(([k, n, of]) => [odd(S[k], R[k]), n, `${on} use ${k === 'deep' ? 'them' : 'it'} on ${pct(S[k].use[0])} of ${of}, ${nth(S[k].use[1])} most. ${dn} allow ${epa(R[k].vs[0])} EPA a play against ${k === 'deep' ? 'them' : 'it'}, ${nth(R[k].vs[1])} best.`]);
+    const faced = [['blitz', 'Blitzes', 'passes'], ['box', 'Loaded boxes against the run', 'runs']].filter(([k]) => S[k]?.vs && R[k]).map(([k, n, of]) => [odd(R[k], S[k]), n, `${dn} use them on ${pct(R[k].use[0])} of ${of}, ${nth(R[k].use[1])} most. ${on} average ${epa(S[k].vs[0])} EPA a play against them, ${nth(S[k].vs[1])} best.`]);
+    return `<div><h3>When the ${on} have the ball</h3>${clash}${[...own, ...faced].sort((a, b) => b[0] - a[0]).slice(0, 3).map(([, n, s]) => `<div class="row pair"><span>${n}<small>${s.replaceAll('1st most', 'the most').replaceAll('1st best', 'the best')}</small></span></div>`).join('')}</div>`;
+  };
+  return `<section class="in"><h2>Scheme matchups</h2><p class="soft">The schemes that stand out most so far this season, for reading only. In testing, scheme matchups didn't improve the picks, so they don't change the odds. EPA is expected points added: how much each play helps the offense score.</p><div class="two">${col(away, home)}${col(home, away)}</div></section>`;
+};
+
+// Every game in one playoff round, each with a short tale of the tape.
+const roundView = R => {
+  const T = D.teams, bye = /WILD/.test(R.key) ? Object.keys(T).find(t => T[t].conf === R.conf && T[t].seed === 1) : '';
+  $('team').innerHTML = `<header class="in"><h1 tabindex="-1" id="tname">${esc(R.name)}</h1><p class="soft">${R.games.every(b => b.final) ? 'Final scores and predictions.' : `If the playoffs started today, with predicted scores. These matchups can change each morning.`}${bye ? ` The ${esc(T[bye].name)} have the top seed and skip this round.` : ''}</p></header>`
+    + R.games.map((b, i) => {
+      const m = projected(R, i), {home, away, g} = m, done = real(b)?.g.score, w = b.pick === home ? 1 : 0, pts = done ? [done[1], done[0]] : [b.pred[1], b.pred[0]];
+      const club = (t, k) => `<span class="club${w === k ? ' won' : ''}" style="--team:${C[t][0]}"><small>#${T[t].seed} seed</small><b>${esc(T[t].name)}</b><strong>${pts[k]}</strong><small>${done ? 'final' : pct(k ? g.prob : 1 - g.prob) + ' to win'}</small></span>`;
+      return `<section class="in"><a class="clash" href="${gameLink(R, i)}" style="--i:${i}" aria-label="${esc(title(m))}, ${done ? 'recap' : 'full tale of the tape'}">${club(away, 0)}${club(home, 1)}</a>${done ? '' : `<p class="why">${esc(reason(m))}</p>${upset(m).html}${duels(away, home, ['ppg', 'papg', 'off_epa', 'def_epa'])}`}<a class="more" href="${gameLink(R, i)}">${done ? 'See the recap' : 'Full tale of the tape'} <span aria-hidden="true">${'\u2192'}</span></a></section>`;
+    }).join('');
+};
+
 const tapeView = ({g, home, away}) => {
   const T = D.teams, two = [away, home], A = P.teams[away], H = P.teams[home], names = two.map(t => T[t].name);
-  const p = [1 - g.prob, g.prob], w = g.prob >= .5 ? 1 : 0, by = Math.abs(g.by);
-  const meta = [...P.basic, ...P.advanced];
-  const rows = ['ppg', 'papg', 'ypg', 'yapg', 'off_epa', 'def_epa', 'third', 'red_zone', 'to_margin', 'sacks'].map(k => {
-    const m = meta.find(m => m[0] === k), [av, ar] = A.stats[k], [hv, hr] = H.stats[k];
-    return vs(m[1], fmt(av, m[4]), fmt(hv, m[4]), 33 - ar, 33 - hr, 'high', `${nth(ar)} vs ${nth(hr)}`);
-  }).join('');
+  const p = [1 - g.prob, g.prob], w = g.prob >= .5 ? 1 : 0;
+  const rows = duels(away, home, ['ppg', 'papg', 'ypg', 'yapg', 'off_epa', 'def_epa', 'third', 'red_zone', 'to_margin', 'sacks']);
   const best = two.map((t, i) => [A, H][i].stats).map((s, i) => { const o = [H, A][i].stats;
     return [['off_epa', 'def_epa', 'offense', 'defense'], ['def_epa', 'off_epa', 'defense', 'offense']].map(([k, j, mine, theirs]) => ({gap: o[j][1] - s[k][1], team: names[i], opp: names[1 - i], mine, theirs, a: s[k][1], b: o[j][1]})); }).flat().sort((a, b) => b.gap - a.gap)[0];
   const key = best.gap > 4 ? `The biggest mismatch is the ${best.team}' ${best.mine}, ranked ${nth(best.a)}, against the ${best.opp}' ${best.theirs}, ranked ${nth(best.b)}.`.replace(/([^s])' /g, "$1's ") : 'These teams are closely matched on both sides of the ball.';
   const form = t => P.teams[t].schedule.filter(x => x.score).slice(-5).map(x => { const [a, b] = x.score, l = a > b ? 'W' : a < b ? 'L' : 'T'; return `<a href="#game-${esc(x.id)}" class="${l}" title="${esc(`${x.where} ${T[x.opp].name}, ${a}\u2013${b}`)}">${l}</a>`; }).join('');
-  const qb = t => P.teams[t].lineup.offense.find(r => r.pos === 'QB'), arm = t => P.teams[t].qb;
   const stake = t => { const n = P.teams[t].next, first = P.teams[t].schedule.find(x => !x.score); if (!n?.win || !n?.lose || first?.id !== g.id || isOut(t)) return isOut(t) ? `<p>Already out of the playoffs, so this game can only affect the ${esc(T[t === home ? away : home].name)}.</p>` : `<p>It depends on the games before this one.</p>`;
     const sure = n.win.playoffs > .995 && n.lose.playoffs > .995; return `<div class="row pair"><span>Win</span><b>${sure ? `${pct(n.win.bye)} for the top seed` : `${pct(n.win.playoffs)} to make the playoffs`}</b></div><div class="row pair"><span>Lose</span><b>${sure ? `${pct(n.lose.bye)} for the top seed` : `${pct(n.lose.playoffs)} to make the playoffs`}</b></div>`; };
   const met = P.teams[home].schedule.filter(x => x.opp === away && x.score).pop();
   const started = !g.tbd && Date.now() > new Date(g.date);
-  $('team').innerHTML = top(away, home, g, '', p.map(pct))
+  $('team').innerHTML = top(away, home, g, [g.pred[1], g.pred[0]], p.map(v => pct(v) + ' to win'))
     + `<section class="in"><h2>Tale of the tape</h2>${started ? '<p class="soft">This game has kicked off. The recap will be here after the next morning update.</p>' : ''}
-<p class="blurb">${by < 1 ? 'The model sees this as a toss-up.' : `The model expects the ${esc(names[w])} to win by about ${Math.round(by)}.`} ${esc(key)}</p>
-<div class="odd" role="img" aria-label="${esc(names[0])} ${pct(p[0])}, ${esc(names[1])} ${pct(p[1])} to win"><i style="flex:${p[0]};--team:${C[away][0]}"></i><i style="flex:${p[1]};--team:${C[home][0]}"></i></div>
+<p class="blurb">The predicted score is ${esc(names[w])} ${Math.max(...g.pred)}, ${esc(names[1 - w])} ${Math.min(...g.pred)}. ${esc(reason({g, home, away}))}</p>
+${g.projected ? `<p class="soft">This matchup is a projection from today's standings and can change each morning. It comes up in ${pct(g.chance)} of simulated seasons.</p>` : ''}
+<h3>Upset meter</h3>${upset({g, home, away}).html}</section>
+<section class="in"><h2>Head to head</h2><p>${esc(key)}</p>
 <div class="sidehead"><b>${esc(names[0])}</b><b>${esc(names[1])}</b></div>${rows}<p class="soft note">Bars show league rank, so longer is better. Gold marks the better team.</p></section>
-<section class="in"><h2>Quarterbacks</h2><div class="two">${two.map(t => { const q = qb(t), a = arm(t), l = P.teams[t].leaders.find(l => l.cat === 'Passing'); return `<div><h3>${esc(T[t].name)}</h3><div class="row pair"><span>${esc(q?.name || 'Not listed')}<small>${esc(q?.status ? q.status : 'Listed starter')}</small></span><b>${l && l.name === q?.name ? esc(l.line) : ''}</b></div>${a?.missing && a.name === q?.name ? `<p class="soft">In for ${esc(a.missing.name)}.</p>` : ''}</div>`; }).join('')}</div></section>
-<section class="in"><h2>What's at stake</h2><div class="two">${two.map(t => `<div><h3>${esc(T[t].name)}</h3>${stake(t)}</div>`).join('')}</div></section>
-<section class="in"><h2>Coming in</h2><div class="two">${two.map(t => `<div><h3>${esc(T[t].name)}, last five games</h3><div class="form">${form(t)}</div>${P.teams[t].injuries.slice(0, 5).map(i => `<div class="row pair"><span>${esc(i.name)}<small>${esc(i.pos)}</small></span><b>${esc(i.status)}</b></div>`).join('') || '<p class="soft">No regulars listed as hurt.</p>'}</div>`).join('')}</div>
+${schemes(away, home)}<section class="in"><h2>Quarterbacks</h2><div class="two">${two.map((t, i) => { const name = g.qbs[1 - i], l = P.teams[t].leaders.find(l => l.cat === 'Passing' && l.name === name), now = P.teams[t].lineup.offense.find(r => r.pos === 'QB'), out = P.teams[t].qb?.missing; return `<div><h3>${esc(T[t].name)}</h3><div class="row pair"><span>${esc(name)}<small>${now?.name === name ? esc(now.status || 'Listed starter') : 'Expected back by then'}</small></span><b>${l ? esc(l.line) : ''}</b></div>${out && out.name !== name && now?.name === name ? `<p class="soft">In for ${esc(out.name)}.</p>` : ''}</div>`; }).join('')}</div></section>
+${g.type === 3 ? '' : `<section class="in"><h2>What's at stake</h2><div class="two">${two.map(t => `<div><h3>${esc(T[t].name)}</h3>${stake(t)}</div>`).join('')}</div></section>
+`}<section class="in"><h2>Coming in</h2><div class="two">${two.map(t => `<div><h3>${esc(T[t].name)}, last five games</h3><div class="form">${form(t)}</div>${P.teams[t].injuries.slice(0, 5).map(i => `<div class="row pair"><span>${esc(i.name)}<small>${esc(i.pos)}</small></span><b>${esc(i.status)}</b></div>`).join('') || '<p class="soft">No regulars listed as hurt.</p>'}</div>`).join('')}</div>
 ${met ? `<p style="margin-top:20px">They met earlier this season, and ${met.score[0] === met.score[1] ? 'tied' : `the ${esc(T[met.score[0] > met.score[1] ? home : away].name)} won`} ${Math.max(...met.score)}\u2013${Math.min(...met.score)}. <a href="#game-${esc(met.id)}">See the recap</a></p>` : ''}</section>`;
 };
 
-const gameView = (m, from) => {
-  const back = `<div class="in top"><a class="back" href="${from ? link(from) : '#bracket'}"><span aria-hidden="true">\u2190</span>${from ? esc(D.teams[from].name) : 'Bracket'}</a></div>`;
+const gameView = m => {
   if (!m.g.score) tapeView(m);
   else if (G?.[m.g.id]) recapView(m, G[m.g.id]);
-  else $('team').innerHTML = `<section class="in"><h1 tabindex="-1" id="tname">${esc(D.teams[m.away].name)} at ${esc(D.teams[m.home].name)}</h1><p class="blurb">The final score was ${m.g.score[1]}\u2013${m.g.score[0]}. The full recap couldn't load. Try reloading the page.</p></section>`;
-  $('team').insertAdjacentHTML('afterbegin', back);
+  else $('team').innerHTML = `<section class="in"><h1 tabindex="-1" id="tname">${esc(title(m))}</h1><p class="blurb">The final score was ${m.g.score[1]}\u2013${m.g.score[0]}. The full recap couldn't load. Try reloading the page.</p></section>`;
+};
+// Goes back to the team or round this screen was opened from.
+const addBack = from => $('team').insertAdjacentHTML('afterbegin', `<div class="in top"><a class="back" href="${from ? '#' + from.toLowerCase() : '#bracket'}"><span aria-hidden="true">\u2190</span>${from ? esc(D.teams[from]?.name || roundOf(from.slice(8)).name) : 'Bracket'}</a></div>`);
+// What a hash points at: a team, a playoff round, or a game.
+const find = h => {
+  if (h.startsWith('GAME-')) { const game = findGame(h.slice(5)); return game && {game}; }
+  if (h.startsWith('PLAYOFF-')) {
+    const [, key, n] = h.slice(8).match(/^(.*?)(?:-(\d))?$/), R = roundOf(key), i = (n || 1) - 1;
+    if (!R?.games[i]) return null;
+    return n || R.games.length === 1 ? {game: real(R.games[i]) || projected(R, i), round: R.games.length > 1 ? 'PLAYOFF-' + key : ''} : {list: R};
+  }
+  return D.teams[h] && P.teams[h] ? {team: h} : null;
 };
 
-const scrolls = {}, depth = k => !k ? 0 : k.startsWith('GAME-') ? 2 : 1;
-let lastTeam = '';
+const scrolls = {}, depth = k => !k ? 0 : !find(k)?.game ? 1 : 2;
+let via = '';
 const show = async () => {
   const h = location.hash.slice(1).toUpperCase(), ready = D && P;
-  const match = ready && h.startsWith('GAME-') ? findGame(h.slice(5)) : null;
-  const t = match || (ready && D.teams[h] && P.teams[h]) ? h : '';
+  const at = ready && h ? find(h) : null, match = at?.game, t = at ? h : '';
   if (t === shown) return;
   const was = shown;
   scrolls[was] = scrollY;
   if (!was) opener = document.activeElement?.closest('#home a, #home select');
   shown = t;
-  if (match?.g.score && !G) { try { G = await get('games.json'); } catch (e) { console.error(e); } if (t !== shown) return; }
-  if (t && !match) lastTeam = t; else if (!t) lastTeam = '';
+  if (match?.g.score && !G) { [G, Q] = await Promise.all(['games.json', 'predictions.json'].map(f => get(f).catch(e => console.error(e)))); if (t !== shown) return; }
+  if (!match) via = t; else if (at.round) via = at.round;
   const from = document.querySelector('[data-go="1"]'), up = depth(t) < depth(was);
   const swap = () => {
     if (from) from.style.viewTransitionName = '';
     if (t !== shown) return; // the viewer has already moved on
-    if (match) gameView(match, lastTeam); else if (t) teamView(t);
+    if (match) gameView(match); else if (at?.list) roundView(at.list); else if (t) teamView(t);
+    if (t && !at.team) addBack(match ? via : '');
     $('team').dataset.t = t;
     $('team').hidden = !t; $('home').hidden = Boolean(t);
-    document.title = (match ? `${D.teams[match.away].name} at ${D.teams[match.home].name}, ` : t ? D.teams[t].name + ', ' : '') + 'Super Bowl prediction';
+    document.title = (match ? title(match) + ', ' : at?.list ? at.list.name + ', ' : t ? D.teams[t].name + ', ' : '') + 'Super Bowl prediction';
     scrollTo(0, up ? scrolls[t] || 0 : 0);
     if (t) { if ($('hero')) $('hero').style.viewTransitionName = from ? 'team' : ''; $('tname')?.focus({preventScroll: true}); }
     if (from) delete from.dataset.go;
