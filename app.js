@@ -52,7 +52,7 @@ $('bnote').textContent = 'The gold box marks the predicted winner. Click a round
   $('moved').textContent = !mv.length ? '' : T[up].day < .005 && T[dn].day > -.005 ? `Title odds haven't moved since ${short(d.prev)}.` : `Since ${short(d.prev)}, the ${T[up].name} gained the most (${pt(T[up].day)} points) and the ${T[dn].name} lost the most (${pt(T[dn].day)}).`;
   const first = d.history.findIndex(e => !e.backfilled);
   $('cnote').textContent = 'Chance of winning the Super Bowl. Pick up to eight teams to compare.' + (first > 0 ? ` Points before ${short(d.history[first].date)} were worked out afterward, using only the games played by then.` : '');
-  $('how').textContent = `Each team gets a rating from its point margins this season, adjusted for opponents and home field. The model then plays the remaining games and the playoffs ${d.runs.toLocaleString('en-US')} times, using the NFL's seeding tiebreakers, and counts how often each team wins. When a team's quarterback changes, its rating moves by the gap between the two, based on their play over the last three seasons and ESPN's expected return dates. Other injuries, trades and resting starters aren't included. Predicted scores combine that margin with how many points each team's games usually have. Tested on games from 2022 to 2025, it picked about two out of three winners, and its scores missed by about seven points a team. Data comes from ESPN and nflverse and refreshes each morning.`;
+  $('how').textContent = `Each team gets a rating from its point margins this season, adjusted for opponents and home field. The model then plays the remaining games and the playoffs ${d.runs.toLocaleString('en-US')} times, using the NFL's seeding tiebreakers, and counts how often each team wins. When a team's quarterback changes, its rating moves by the gap between the two, based on their play over the last three seasons and ESPN's expected return dates. Other injuries, trades and resting starters aren't included. Predicted scores combine that margin with how many points each team's games usually have. The odds and bracket update each morning, not during games. Tested on games from 2022 to 2025, it picked about two out of three winners, and its scores missed by about seven points a team. Data comes from ESPN and nflverse and refreshes each morning.`;
   picker(best, inIt);
   const ro = new ResizeObserver(chart);
   ro.observe($('chart'));
@@ -150,7 +150,7 @@ const teamView = t => {
   const q = p.qb, swap = q && !out ? `<h3>Quarterback</h3><p>${q.missing ? `${esc(q.name)} is in for ${esc(q.missing.name)}, who is ${q.missing.back && q.missing.back < D.season + 1 + '-02-14' ? 'expected back around ' + short(q.missing.back) : q.missing.back ? 'out for the season' : 'out with no return date'}.` : `${esc(q.name)} is the starter, but others have filled in for part of the season.`} ${Math.abs(q.points) < .5 ? 'That barely changes their rating.' : `The model rates the ${esc(x.name)} ${Math.abs(q.points).toFixed(1)} points a game ${q.points < 0 ? 'worse' : 'better'} than their results so far.`}</p>` : '';
   const nx = p.schedule.find(g => !g.score), sw = p.next;
   const swing = nx && sw && sw.win && sw.lose && !out ? `<h3>What the next game is worth</h3>${[['Win', sw.win], ['Lose', sw.lose]].map(([w, s], i) => `<div class="row${i ? '' : ' good'}"><span>${w} ${nx.where === 'at' ? 'at' : 'against'} the ${esc(T[nx.opp].name)}<small>${pct(s.playoffs)} to make the playoffs, ${pct(s.bye)} for the top seed</small></span><b>${pct(s.title)}</b><span class="soft">title</span><div class="track"><i style="width:${s.title / Math.max(sw.win.title, sw.lose.title, .001) * 100}%"></i></div></div>`).join('')}` : '';
-  const games = p.schedule.map((g, i) => `<a href="#game-${esc(g.id)}" class="${g.score && g.score[0] > g.score[1] ? 'w' : ''}" style="--i:${i / 3}"><span class="soft">${g.type === 3 ? 'Playoffs' : 'Week ' + g.week}</span><b>${g.where} ${esc(g.opp)}</b>${g.score ? `${g.score[0] > g.score[1] ? 'Won' : g.score[0] < g.score[1] ? 'Lost' : 'Tied'} ${g.score.join('\u2013')}` : `${pct(g.prob)} to win`}</a>`).join('');
+  const games = p.schedule.map((g, i) => tile(t, g, i)).join('');
   $('team').innerHTML = `<div class="in top"><a class="back" href="#bracket"><span aria-hidden="true">\u2190</span>Bracket</a></div>
 <header class="hero" id="hero" style="${paint(t)}"><div class="in"><p>${esc(x.record)}, ${beaten ? 'knocked out in the playoffs' : out ? 'eliminated' : `${x.conf} #${x.seed} seed`}</p><h1 tabindex="-1" id="tname">${esc(x.city)} ${esc(x.name)}</h1>
 <div class="odds">${[['Make the playoffs', x.playoffs], ['Get the top seed', p.bye], ['Reach the Super Bowl', x.conf_odds], ['Win it all', x.title]].map(([l, v]) => `<div><span class="big">${pct(v)}</span><span>${l}</span></div>`).join('')}</div></div></header>
@@ -204,8 +204,8 @@ const upset = ({g, home, away}) => {
   const dog = g.prob >= .5 ? away : home, p = Math.min(g.prob, 1 - g.prob), word = p >= .45 ? 'Toss-up' : p >= .35 ? 'Upset watch' : p >= .2 ? 'Upset possible' : 'Upset unlikely';
   return {word, html: `<div class="upset"><div><b>${word}</b><span>${esc(D.teams[dog].name)} win ${pct(p)} of the time</span></div><div class="track"><i style="width:${p * 200}%"></i></div></div>`};
 };
-const top = (away, home, g, side, sub) => {
-  const T = D.teams, club = (t, i) => `<a href="${link(t)}"${side[i] > side[1 - i] ? ' class="won"' : ''} style="--team:${C[t][0]}"><span>${esc(T[t].city)}</span><b>${esc(T[t].name)}</b><small>${esc(T[t].record)} this season</small><strong>${side[i]}</strong>${sub ? `<small>${sub[i]}</small>` : ''}</a>`;
+const top = (away, home, g, side, sub, open) => {
+  const T = D.teams, club = (t, i) => `<a href="${link(t)}"${!open && side[i] > side[1 - i] ? ' class="won"' : ''} style="--team:${C[t][0]}"><span>${esc(T[t].city)}</span><b>${esc(T[t].name)}</b><small>${esc(T[t].record)} this season</small><strong data-k>${side[i]}</strong>${sub ? `<small>${sub[i]}</small>` : ''}</a>`;
   return `<header class="match" id="hero"><h1 class="hide" tabindex="-1" id="tname">${esc(title({g, home, away}))}</h1>${club(away, 0)}${club(home, 1)}</header><p class="in soft where">${esc((g.projected ? [g.name, 'projected matchup', g.venue] : [roundName(g), when(g), g.venue, !g.score && g.tv]).filter(Boolean).join(' \u00b7 '))}</p>`;
 };
 
@@ -293,9 +293,8 @@ const tapeView = ({g, home, away}) => {
   const stake = t => { const n = P.teams[t].next, first = P.teams[t].schedule.find(x => !x.score); if (!n?.win || !n?.lose || first?.id !== g.id || isOut(t)) return isOut(t) ? `<p>Already out of the playoffs, so this game can only affect the ${esc(T[t === home ? away : home].name)}.</p>` : `<p>It depends on the games before this one.</p>`;
     const sure = n.win.playoffs > .995 && n.lose.playoffs > .995; return `<div class="row pair"><span>Win</span><b>${sure ? `${pct(n.win.bye)} for the top seed` : `${pct(n.win.playoffs)} to make the playoffs`}</b></div><div class="row pair"><span>Lose</span><b>${sure ? `${pct(n.lose.bye)} for the top seed` : `${pct(n.lose.playoffs)} to make the playoffs`}</b></div>`; };
   const met = P.teams[home].schedule.filter(x => x.opp === away && x.score).pop();
-  const started = !g.tbd && Date.now() > new Date(g.date);
-  $('team').innerHTML = top(away, home, g, [g.pred[1], g.pred[0]], p.map(v => pct(v) + ' to win'))
-    + `<section class="in"><h2>Tale of the tape</h2>${started ? '<p class="soft">This game has kicked off. The recap will be here after the next morning update.</p>' : ''}
+  $('team').innerHTML = tapeTop({g, home, away}) + (g.id ? liveBox({g, home, away}) : '')
+    + `<section class="in"><h2>Tale of the tape</h2>
 <p class="blurb">The predicted score is ${esc(names[w])} ${Math.max(...g.pred)}, ${esc(names[1 - w])} ${Math.min(...g.pred)}. ${esc(reason({g, home, away}))}</p>
 ${g.projected ? `<p class="soft">${D.seasonOver ? 'This matchup depends on the games before it.' : "This matchup is a projection from today's standings and can change each morning."} It comes up in ${pct(g.chance)} of simulated ${D.seasonOver ? 'playoffs' : 'seasons'}.</p>` : ''}
 <h3>Upset meter</h3>${upset({g, home, away}).html}</section>
@@ -312,26 +311,102 @@ let slate;
 const allGames = () => slate ??= Object.entries(P.teams).flatMap(([home, p]) => p.schedule.filter(g => g.home).map(g => ({g, home, away: g.opp}))).sort((a, b) => a.g.date < b.g.date ? -1 : a.g.date > b.g.date ? 1 : 0);
 const weekKey = g => (g.type === 3 ? 'P' : '') + g.week;
 const kicked = g => !g.score && !g.tbd && Date.now() > new Date(g.date);
+// Live scores, straight from ESPN to the viewer's browser: {game id: {state, score: [home, away], ...}}.
+// Finished games stay here until the morning update brings the full recap.
+const live = {};
+const liveOf = g => g.score ? null : live[g.id];
+const finalOf = g => g.score || (live[g.id]?.state === 'post' ? live[g.id].score : null);
+const readLive = e => {
+  const c = e.competitions[0], s = e.status, side = Object.fromEntries(c.competitors.map(x => [x.homeAway, x])), sit = c.situation || {}, abbr = id => c.competitors.find(x => x.team.id === id)?.team.abbreviation;
+  const pair = f => [f(side.home), f(side.away)], q = s.period > 4 ? 'OT' : 'Q' + s.period;
+  return {state: s.type.state, score: pair(x => Number(x.score) || 0), lines: pair(x => (x.linescores || []).map(l => l.displayValue)),
+    clock: s.type.name === 'STATUS_IN_PROGRESS' ? `${q} ${s.displayClock}` : s.type.shortDetail, ball: abbr(sit.possession), down: sit.downDistanceText, last: sit.lastPlay?.text, chance: sit.lastPlay?.probability?.homeWinPercentage,
+    leaders: (c.leaders || []).map(l => l.leaders?.[0] && {cat: {passingYards: 'Passing', rushingYards: 'Rushing', receivingYards: 'Receiving'}[l.name], name: l.leaders[0].athlete.displayName, team: abbr(l.leaders[0].team.id), line: l.leaders[0].displayValue}).filter(l => l?.cat)};
+};
+const EVERY = 20000, HOUR = 36e5;
+let timer;
+const poll = async () => {
+  clearTimeout(timer);
+  const open = allGames().filter(m => !m.g.score && !m.g.tbd && live[m.g.id]?.state !== 'post'), now = Date.now();
+  const due = open.filter(m => { const d = now - new Date(m.g.date); return d > -5 * 6e4 && d < 18 * HOUR; });
+  if (due.length && !document.hidden) {
+    try {
+      const weeks = [...new Set(due.map(m => `dates=${D.season}&seasontype=${m.g.type}&week=${m.g.week}`))];
+      const got = await Promise.all(weeks.map(w => get('https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?' + w)));
+      const was = Object.keys(live).map(id => id + live[id].state).join();
+      got.flatMap(d => d.events).forEach(e => { if (e.status.type.state !== 'pre' && !/CANCELED|POSTPONED/.test(e.status.type.name)) live[e.id] = readLive(e); });
+      refresh(was !== Object.keys(live).map(id => id + live[id].state).join());
+    } catch (e) { console.error(e); } // keep the last scores and try again
+  }
+  const next = Math.min(...open.map(m => new Date(m.g.date) - 5 * 6e4 - now).filter(d => d > 0));
+  timer = due.length ? setTimeout(poll, EVERY) : next < Infinity ? setTimeout(poll, Math.min(next + 1000, HOUR)) : 0;
+};
+document.addEventListener('visibilitychange', () => { if (!document.hidden && P) poll(); });
+
+// Redraw only what changed, so nothing jumps while someone is reading.
+const refresh = changed => {
+  const on = allGames().filter(m => liveOf(m.g)?.state === 'in');
+  $('live').hidden = !on.length;
+  if (changed) $('livecards').innerHTML = on.map(gameCard).join('');
+  if (changed && shown === 'REPORT') { reportView(); addBack(''); $('team').classList.add('still'); }
+  document.querySelectorAll('[data-live]').forEach(el => {
+    const m = findGame(el.dataset.live), box = document.createElement('template');
+    box.innerHTML = {card: () => gameCard(m, 0), top: () => tapeTop(m), box: () => liveBox(m), tile: () => tile(el.dataset.team, P.teams[el.dataset.team].schedule.find(g => g.id === m.g.id), 0)}[el.dataset.view]();
+    const next = box.content.firstElementChild, a = el.querySelectorAll('[data-k]'), b = next.querySelectorAll('[data-k]');
+    if (el.dataset.state !== next.dataset.state || a.length !== b.length) { next.classList.add('still'); el.replaceWith(next); return; }
+    a.forEach((n, i) => { if (n.innerHTML === b[i].innerHTML) return; n.innerHTML = b[i].innerHTML; if (n.matches('strong')) { n.classList.remove('bump'); void n.offsetWidth; n.classList.add('bump'); } });
+  });
+};
+const mark = (g, view) => `data-live="${esc(g.id)}" data-view="${view}" data-state="${liveOf(g)?.state || (kicked(g) ? 'late' : 'none')}"`;
+const dot = '<i class="dot" aria-hidden="true"></i>';
+const saidScore = g => { const [h, a] = Q?.[g.id]?.pred || g.pred; return `${a}\u2013${h}`; };
+
+// The live part of a game's screen. Always one element, so it can be swapped in place.
+const liveBox = ({g, home, away}) => {
+  const L = liveOf(g), T = D.teams, names = [T[away].name, T[home].name];
+  if (!L) return `<div ${mark(g, 'box')}>${kicked(g) ? '<section class="in"><p class="soft">This game has kicked off. The recap will be here after the next morning update.</p></section>' : ''}</div>`;
+  const n = Math.max(4, ...L.lines.map(l => l.length)), cols = [...Array(n).keys()], [h, a] = L.score;
+  const table = `<table class="line"><thead><tr><th>Team</th>${cols.map(q => `<th>${q > 3 ? 'OT' : 'Q' + (q + 1)}</th>`).join('')}<th>Total</th></tr></thead><tbody>${[1, 0].map((s, i) => `<tr><td>${esc(names[i])}</td>${cols.map(q => `<td data-k>${esc(L.lines[s][q] ?? '')}</td>`).join('')}<td><b data-k>${L.score[s]}</b></td></tr>`).join('')}</tbody></table>`;
+  if (L.state === 'post') {
+    const r = grade({g});
+    return `<div ${mark(g, 'box')}><section class="in"><h2>Final</h2><p class="blurb">${h === a ? `The ${esc(names[0])} and ${esc(names[1])} tied` : `The ${esc(names[a > h ? 0 : 1])} beat the ${esc(names[a > h ? 1 : 0])}`} ${Math.max(a, h)}\u2013${Math.min(a, h)}.${r ? ` The model predicted ${saidScore(g)}${r.tie ? '' : r.right ? ' and picked the winner' : ' and missed this one'}.` : ''}</p>${table}<p class="soft note">The full recap will be here after the next morning update.</p></section></div>`;
+  }
+  const c = L.chance, odds = c == null ? '' : `<div class="upset"><div><b data-k>${esc(names[0])} ${pct(1 - c)}</b><b data-k>${esc(names[1])} ${pct(c)}</b></div><div data-k><div class="odd"><i style="flex:${1 - c};--team:${C[away][0]}"></i><i style="flex:${c};--team:${C[home][0]}"></i></div></div></div><p class="soft note">Live chance to win, from ESPN.</p>`;
+  return `<div ${mark(g, 'box')}><section class="in"><h2>${dot}Live, <span data-k>${esc(L.clock)}</span></h2><p class="blurb" data-k>${L.ball ? `${esc(T[L.ball]?.name || L.ball)} ball${L.down ? `, ${esc(L.down)}` : ''}.` : ''}</p><p data-k>${L.last ? `<span class="soft">Last play:</span> ${esc(L.last)}` : ''}</p>${odds}${table}
+<div data-k>${L.leaders.map(l => `<div class="row pair"><span>${esc(l.name)}<small>${esc(l.cat)}, ${esc(D.teams[l.team]?.name || '')}</small></span><b>${esc(l.line.replace(/ (YDS|CAR|REC)/g, (_, u) => ({YDS: ' yds', CAR: ' carries', REC: ' catches'})[u]))}</b></div>`).join('')}</div>
+<p class="soft note">Updates every 20 seconds. The tale of the tape below is from before the game.</p></section></div>`;
+};
+// The two-team header, with the live score once there is one.
+const tapeTop = ({g, home, away}) => {
+  const L = liveOf(g), p = Q?.[g.id]?.pred || g.pred;
+  const html = L ? top(away, home, g, [L.score[1], L.score[0]], [`predicted ${p[1]}`, `predicted ${p[0]}`], L.state === 'in') : top(away, home, g, [g.pred[1], g.pred[0]], [1 - g.prob, g.prob].map(v => pct(v) + ' to win'));
+  return `<div ${g.id ? mark(g, 'top') : ''}>${html}</div>`;
+};
+const tile = (t, g, i) => {
+  const L = liveOf(g), home = g.home, s = L && (home ? L.score : [L.score[1], L.score[0]]), done = g.score || (L?.state === 'post' && s);
+  return `<a href="#game-${esc(g.id)}" ${mark(g, 'tile')} data-team="${esc(t)}" class="${done && done[0] > done[1] ? 'w' : ''}" style="--i:${i / 3}"><span class="soft">${g.type === 3 ? 'Playoffs' : 'Week ' + g.week}</span><b>${g.where} ${esc(g.opp)}</b>${done ? `${done[0] > done[1] ? 'Won' : done[0] < done[1] ? 'Lost' : 'Tied'} ${done.join('\u2013')}` : L ? `${dot}<span data-k>${s.join('\u2013')}</span>` : `${pct(g.prob)} to win`}</a>`;
+};
+
 // How a saved prediction did. Ties count as neither right nor wrong. Scores are [home, away].
 const grade = ({g}) => {
-  const s = Q?.[g.id]; if (!s || !g.score) return null;
-  const [h, a] = g.score, fav = Math.max(s.prob, 1 - s.prob);
+  const s = Q?.[g.id], end = finalOf(g); if (!s || !end) return null;
+  const [h, a] = end, fav = Math.max(s.prob, 1 - s.prob);
   return {s, fav, tie: h === a, right: h !== a && (h > a) === (s.prob >= .5), miss: (Math.abs(s.pred[0] - h) + Math.abs(s.pred[1] - a)) / 2};
 };
 
 const gameCard = (m, i) => {
-  const {g, home, away} = m, T = D.teams, r = grade(m), pts = g.score || g.pred, homeWon = g.score ? pts[0] > pts[1] : g.prob >= .5, tie = g.score && pts[0] === pts[1];
-  const tag = g.score ? r ? r.tie ? 'Tie' : r.right ? 'Got it right' : 'Missed' : 'Final' : kicked(g) ? 'Kicked off' : upset(m).word;
-  const line = (t, k, won) => `<span class="line2${won && !tie ? ' won' : ''}"><i style="--team:${C[t][0]}">${esc(t)}</i><b>${esc(T[t].name)}</b><small>${g.score ? '' : pct(k ? 1 - g.prob : g.prob)}</small><strong>${pts[k]}</strong></span>`;
-  const time = g.score ? (r ? `Predicted ${r.s.pred[1]}\u2013${r.s.pred[0]}` : 'No saved prediction') : g.tbd ? 'Time not set' : new Date(g.date).toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit'}) + (g.tv ? ', ' + g.tv : '');
-  return `<a class="card" href="#game-${esc(g.id)}" style="--i:${Math.min(i, 16)}"><span class="cardtop"><small>${esc(time)}</small><small class="${/Toss|watch|right/.test(tag) ? 'hot' : ''}">${tag}</small></span>${line(away, 1, !homeWon)}${line(home, 0, homeWon)}</a>`;
+  const {g, home, away} = m, T = D.teams, end = finalOf(g), L = end ? null : liveOf(g), r = grade(m), pts = end || L?.score || g.pred, homeWon = end ? end[0] > end[1] : g.prob >= .5, tie = end && end[0] === end[1];
+  const tag = end ? r ? r.tie ? 'Tie' : r.right ? 'Got it right' : 'Missed' : 'Final' : L ? dot + 'Live' : kicked(g) ? 'Kicked off' : upset(m).word;
+  const line = (t, k, won) => `<span class="line2${won && !tie && !L ? ' won' : ''}"><i style="--team:${C[t][0]}">${esc(t)}</i><b>${esc(T[t].name)}</b><small data-k>${end ? '' : L ? L.chance == null ? '' : pct(k ? 1 - L.chance : L.chance) : pct(k ? 1 - g.prob : g.prob)}</small><strong data-k>${pts[k]}</strong></span>`;
+  const time = end ? (r ? `Predicted ${r.s.pred[1]}\u2013${r.s.pred[0]}` : 'No saved prediction') : L ? esc(L.clock) : g.tbd ? 'Time not set' : esc(new Date(g.date).toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit'}) + (g.tv ? ', ' + g.tv : ''));
+  return `<a class="card" href="#game-${esc(g.id)}" ${mark(g, 'card')} style="--i:${Math.min(i, 16)}"><span class="cardtop"><small data-k>${time}</small><small class="${/Toss|watch|right|Live/.test(tag) ? 'hot' : ''}">${tag}</small></span>${line(away, 1, !homeWon)}${line(home, 0, homeWon)}${L ? `<small class="soft">Predicted ${saidScore(g)}. Live odds from ESPN.</small>` : ''}</a>`;
 };
 
 const weekView = key => {
   const T = D.teams, all = allGames(), open = all.filter(m => !m.g.score), now = open.length ? weekKey(open[0].g) : '';
   const head = (h, p, more = '') => `<header class="in"><h1 tabindex="-1" id="tname">${h}</h1><p class="soft">${p}</p>${more}</header>`;
   if (!now) { $('team').innerHTML = head('Upcoming games', D.bracket.super.final ? 'The season is over.' : 'The next playoff games aren\'t on the schedule yet. The bracket shows who the model expects.'); return; }
-  const weeks = [...new Set(open.map(m => weekKey(m.g)))], at = weeks.includes(key) ? key : now, list = all.filter(m => weekKey(m.g) === at), left = list.filter(m => !m.g.score);
+  const weeks = [...new Set(open.map(m => weekKey(m.g)))], at = weeks.includes(key) ? key : now, list = all.filter(m => weekKey(m.g) === at), left = list.filter(m => !finalOf(m.g) && !kicked(m.g));
   const edge = m => Math.abs(m.g.prob - .5), by = [...left].sort((a, b) => edge(a) - edge(b)), close = by[0], sure = by[by.length - 1], fav = m => m.g.prob >= .5 ? m.home : m.away;
   const said = left.length > 1 ? `The closest call is ${esc(title(close))}. The safest pick is the ${esc(T[fav(sure)].name)}, at ${pct(Math.max(sure.g.prob, 1 - sure.g.prob))}.` : '';
   const groups = Map.groupBy ? Map.groupBy(list, dayOf) : list.reduce((o, m) => o.set(dayOf(m), [...(o.get(dayOf(m)) || []), m]), new Map());
@@ -347,13 +422,13 @@ const reportView = () => {
   const avg = (ms, f) => ms.reduce((s, m) => s + f(m), 0) / ms.length, told = 'Every pick is saved before kickoff and never changed after.', past = 'In testing on past seasons, the model picked about 68% of winners and missed scores by about 7 points a team.';
   const head = p => `<header class="in"><h1 tabindex="-1" id="tname">Model report card</h1><p class="soft">${p}</p></header>`;
   if (!done.length) {
-    const wait = allGames().filter(m => !m.g.score && Q?.[m.g.id]), first = wait[0] && dayOf(wait[0]), next = wait.filter(m => dayOf(m) === first);
-    $('team').innerHTML = head(`${told} ${past}`) + `<section class="in"><h2>No results yet</h2><p>${next.length ? 'Grades start the morning after these games.' : Q ? 'Grades appear the morning after each game.' : 'The saved picks couldn\'t load. Try reloading the page.'}</p><div class="cards">${next.map(gameCard).join('')}</div></section>`;
+    const wait = allGames().filter(m => !finalOf(m.g) && Q?.[m.g.id]), first = wait[0] && dayOf(wait[0]), next = wait.filter(m => dayOf(m) === first);
+    $('team').innerHTML = head(`${told} ${past}`) + `<section class="in"><h2>No results yet</h2><p>${next.length ? 'Grades appear once these games end.' : Q ? 'Grades appear once each game ends.' : 'The saved picks couldn\'t load. Try reloading the page.'}</p><div class="cards">${next.map(gameCard).join('')}</div></section>`;
     return;
   }
   const judged = done.filter(m => !m.r.tie), hit = judged.length ? judged.filter(m => m.r.right).length / judged.length : 0, best = [...done].sort((a, b) => a.r.miss - b.r.miss)[0], shock = done.filter(m => !m.r.right && !m.r.tie).sort((a, b) => b.r.fav - a.r.fav)[0];
   const weeks = [...new Set(done.map(m => weekKey(m.g)))].map(k => done.filter(m => weekKey(m.g) === k));
-  const loser = m => m.r.s.prob >= .5 ? m.home : m.away, final = m => `${T[m.away].name} ${m.g.score[1]}, ${T[m.home].name} ${m.g.score[0]}`;
+  const end = m => finalOf(m.g), loser = m => m.r.s.prob >= .5 ? m.home : m.away, final = m => `${T[m.away].name} ${end(m)[1]}, ${T[m.home].name} ${end(m)[0]}`;
   $('team').innerHTML = head(`${told}${done.length < 30 ? ` With only ${done.length} game${done.length > 1 ? 's' : ''} so far, this can swing a lot.` : ''}`)
     + `<section class="in"><div class="odds">${[[rec(done), 'Picks, right and wrong'], [judged.length ? pct(hit) : 'n/a', 'Winners picked'], [avg(done, m => m.r.miss).toFixed(1), 'Points off per team'], [done.length, `Game${done.length > 1 ? 's' : ''} graded`]].map(([v, l]) => `<div><span class="big">${v}</span><span>${l}</span></div>`).join('')}</div><p class="soft note">${past}</p></section>
 <section class="in"><h2>Best and worst</h2><div class="two"><div><h3>Closest score</h3><p>${esc(final(best))}. The model said ${best.r.s.pred[1]}\u2013${best.r.s.pred[0]}. <a href="#game-${esc(best.g.id)}">See the recap</a></p></div><div><h3>Biggest upset</h3><p>${shock ? `${esc(final(shock))}. The model gave the ${esc(T[loser(shock)].name)} ${an(shock.r.fav)} chance. <a href="#game-${esc(shock.g.id)}">See the recap</a>` : 'None yet. Every pick has been right.'}</p></div></div></section>`
@@ -396,6 +471,7 @@ const show = async () => {
   const swap = () => {
     if (from) from.style.viewTransitionName = '';
     if (t !== shown) return; // the viewer has already moved on
+    $('team').classList.remove('still');
     if (match) gameView(match); else if (t) at.view();
     if (t && !at.team) addBack(match ? via : '');
     $('team').dataset.t = t;
@@ -436,5 +512,6 @@ get('data.json').then(async d => {
   try { P = await get('teams.json'); } catch (e) { console.error(e); $('bnote').textContent = 'Team screens could not load. Try reloading the page.'; }
   Q = await saved;
   show();
+  if (P) poll();
 }).catch(e => { console.error(e); if (!D) $('date').textContent = "Today's prediction couldn't load. Try reloading the page."; });
 }
