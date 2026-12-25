@@ -1,10 +1,10 @@
 {
- "updated": "2026-12-24T21:05-06:00",
+ "updated": "2026-12-25T07:44-06:00",
  "season": 2026,
  "seasonOver": false,
  "runs": 20000,
  "edge": 1.0,
- "prev": "2026-12-22",
+ "prev": "2026-12-24",
  "weekAgo": "2026-12-15",
  "teams": {
   "BUF": {
@@ -15,12 +15,12 @@
    "diff": 115,
    "clinch": "z",
    "conf": "AFC",
-   "rating": 6.7,
+   "rating": 6.6,
    "playoffs": 1.0,
-   "conf_odds": 0.3239,
-   "title": 0.1638,
-   "week": 0.0144,
-   "day": 0.0
+   "conf_odds": 0.3208,
+   "title": 0.1641,
+   "week": 0.0147,
+   "day": 0.0003
   },
   "JAX": {
    "city": "Jacksonville",
@@ -30,22 +30,22 @@
    "diff": 143,
    "clinch": "z",
    "conf": "AFC",
-   "rating": 6.5,
+   "rating": 6.4,
    "playoffs": 1.0,
-   "conf_odds": 0.2303,
-   "title": 0.1206,
-   "week": 0.0113,
-   "day": 0.0
+   "conf_odds": 0.2328,
+   "title": 0.1248,
+   "week": 0.0155,
+   "day": 0.0042
   },
   "HOU": {
    "city": "Houston",
    "name": "Texans",
-   "record": "5-9",
+   "record": "6-9",
    "seed": 9,
-   "diff": 28,
+   "diff": 32,
    "clinch": "e",
    "conf": "AFC",
-   "rating": 1.1,
+   "rating": 1.0,
    "playoffs": 0.0,
    "conf_odds": 0.0,
    "title": 0.0,
@@ -135,7 +135,7 @@
    "diff": -118,
    "clinch": "e",
    "conf": "AFC",
-   "rating": -5.8,
+   "rating": -5.9,
    "playoffs": 0.0,
    "conf_odds": 0.0,
    "title": 0.0,
@@ -167,10 +167,10 @@
    "conf": "AFC",
    "rating": 2.1,
    "playoffs": 1.0,
-   "conf_odds": 0.1167,
-   "title": 0.0475,
-   "week": -0.0011,
-   "day": 0.0
+   "conf_odds": 0.1154,
+   "title": 0.0437,
+   "week": -0.0049,
+   "day": -0.0038
   },
   "CIN": {
    "city": "Cincinnati",
@@ -180,12 +180,12 @@
    "diff": 61,
    "clinch": null,
    "conf": "AFC",
-   "rating": 2.9,
-   "playoffs": 0.9486,
-   "conf_odds": 0.0822,
-   "title": 0.0326,
-   "week": -0.0217,
-   "day": 0.0
+   "rating": 2.8,
+   "playoffs": 0.9483,
+   "conf_odds": 0.0812,
+   "title": 0.0333,
+   "week": -0.021,
+   "day": 0.0007
   },
   "KC": {
    "city": "Kansas City",
@@ -196,11 +196,11 @@
    "clinch": null,
    "conf": "AFC",
    "rating": 4.9,
-   "playoffs": 0.9814,
-   "conf_odds": 0.1218,
-   "title": 0.057,
-   "week": -0.0139,
-   "day": 0.0
+   "playoffs": 0.9838,
+   "conf_odds": 0.1206,
+   "title": 0.0555,
+   "week": -0.0154,
+   "day": -0.0015
   },
   "PIT": {
    "city": "Pittsburgh",
@@ -211,11 +211,11 @@
    "clinch": null,
    "conf": "AFC",
    "rating": 0.7,
-   "playoffs": 0.7643,
-   "conf_odds": 0.0262,
-   "title": 0.0094,
-   "week": -0.0017,
-   "day": 0.0
+   "playoffs": 0.7598,
+   "conf_odds": 0.0255,
+   "title": 0.0091,
+   "week": -0.002,
+   "day": -0.0003
   },
   "NE": {
    "city": "New England",
@@ -226,11 +226,11 @@
    "clinch": null,
    "conf": "AFC",
    "rating": 2.1,
-   "playoffs": 0.7995,
-   "conf_odds": 0.0847,
-   "title": 0.0423,
-   "week": 0.0232,
-   "day": 0.0
+   "playoffs": 0.7997,
+   "conf_odds": 0.0893,
+   "title": 0.0426,
+   "week": 0.0235,
+   "day": 0.0003
   },
   "CLE": {
    "city": "Cleveland",
@@ -241,11 +241,11 @@
    "clinch": null,
    "conf": "AFC",
    "rating": -1.2,
-   "playoffs": 0.5062,
-   "conf_odds": 0.0141,
-   "title": 0.0043,
-   "week": -0.0019,
-   "day": 0.0
+   "playoffs": 0.5085,
+   "conf_odds": 0.0144,
+   "title": 0.0041,
+   "week": -0.0021,
+   "day": -0.0002
   },
   "SF": {
    "city": "San Francisco",
@@ -257,10 +257,10 @@
    "conf": "NFC",
    "rating": 7.5,
    "playoffs": 1.0,
-   "conf_odds": 0.3719,
-   "title": 0.2094,
-   "week": -0.009,
-   "day": 0.0
+   "conf_odds": 0.37,
+   "title": 0.2135,
+   "week": -0.0049,
+   "day": 0.0041
   },
   "CAR": {
    "city": "Carolina",
@@ -272,10 +272,10 @@
    "conf": "NFC",
    "rating": 1.6,
    "playoffs": 1.0,
-   "conf_odds": 0.0577,
-   "title": 0.0236,
-   "week": 0.011,
-   "day": 0.0
+   "conf_odds": 0.0553,
+   "title": 0.0205,
+   "week": 0.0079,
+   "day": -0.0031
   },
   "TB": {
    "city": "Tampa Bay",
@@ -355,12 +355,12 @@
   "PHI": {
    "city": "Philadelphia",
    "name": "Eagles",
-   "record": "4-10",
+   "record": "4-11",
    "seed": 16,
-   "diff": -105,
+   "diff": -109,
    "clinch": "e",
    "conf": "NFC",
-   "rating": -6.1,
+   "rating": -6.0,
    "playoffs": 0.0,
    "conf_odds": 0.0,
    "title": 0.0,
@@ -376,11 +376,11 @@
    "clinch": null,
    "conf": "NFC",
    "rating": 5.4,
-   "playoffs": 0.9948,
-   "conf_odds": 0.1899,
-   "title": 0.104,
-   "week": -0.0002,
-   "day": 0.0
+   "playoffs": 0.9943,
+   "conf_odds": 0.1926,
+   "title": 0.1043,
+   "week": 0.0001,
+   "day": 0.0003
   },
   "DET": {
    "city": "Detroit",
@@ -391,11 +391,11 @@
    "clinch": null,
    "conf": "NFC",
    "rating": 4.2,
-   "playoffs": 0.9914,
-   "conf_odds": 0.1105,
-   "title": 0.0534,
-   "week": 0.0085,
-   "day": 0.0
+   "playoffs": 0.9909,
+   "conf_odds": 0.1106,
+   "title": 0.0503,
+   "week": 0.0054,
+   "day": -0.0031
   },
   "MIN": {
    "city": "Minnesota",
@@ -406,11 +406,11 @@
    "clinch": null,
    "conf": "NFC",
    "rating": 3.7,
-   "playoffs": 0.989,
-   "conf_odds": 0.1296,
-   "title": 0.0644,
-   "week": -0.0073,
-   "day": 0.0
+   "playoffs": 0.9882,
+   "conf_odds": 0.1288,
+   "title": 0.0648,
+   "week": -0.0069,
+   "day": 0.0004
   },
   "SEA": {
    "city": "Seattle",
@@ -421,11 +421,11 @@
    "clinch": null,
    "conf": "NFC",
    "rating": 5.2,
-   "playoffs": 0.7272,
-   "conf_odds": 0.0914,
-   "title": 0.0495,
-   "week": -0.0104,
-   "day": 0.0
+   "playoffs": 0.7249,
+   "conf_odds": 0.0961,
+   "title": 0.0521,
+   "week": -0.0078,
+   "day": 0.0026
   },
   "NYG": {
    "city": "New York",
@@ -436,11 +436,11 @@
    "clinch": null,
    "conf": "NFC",
    "rating": -1.3,
-   "playoffs": 0.9554,
-   "conf_odds": 0.0271,
-   "title": 0.0088,
-   "week": 0.0041,
-   "day": 0.0
+   "playoffs": 0.9546,
+   "conf_odds": 0.0237,
+   "title": 0.0071,
+   "week": 0.0024,
+   "day": -0.0017
   },
   "LAR": {
    "city": "Los Angeles",
@@ -451,11 +451,11 @@
    "clinch": null,
    "conf": "NFC",
    "rating": 2.7,
-   "playoffs": 0.1671,
-   "conf_odds": 0.0126,
-   "title": 0.0052,
-   "week": 0.0006,
-   "day": 0.0
+   "playoffs": 0.1703,
+   "conf_odds": 0.0132,
+   "title": 0.0063,
+   "week": 0.0017,
+   "day": 0.0011
   },
   "GB": {
    "city": "Green Bay",
@@ -466,11 +466,11 @@
    "clinch": null,
    "conf": "NFC",
    "rating": 2.0,
-   "playoffs": 0.1305,
-   "conf_odds": 0.0076,
-   "title": 0.0037,
-   "week": 0.0011,
-   "day": 0.0
+   "playoffs": 0.1313,
+   "conf_odds": 0.0083,
+   "title": 0.0034,
+   "week": 0.0008,
+   "day": -0.0003
   },
   "WSH": {
    "city": "Washington",
@@ -481,11 +481,11 @@
    "clinch": null,
    "conf": "NFC",
    "rating": -2.2,
-   "playoffs": 0.0446,
-   "conf_odds": 0.0018,
-   "title": 0.0008,
-   "week": -0.0028,
-   "day": 0.0
+   "playoffs": 0.0454,
+   "conf_odds": 0.0013,
+   "title": 0.0004,
+   "week": -0.0032,
+   "day": -0.0004
   }
  },
  "bracket": {
@@ -503,7 +503,7 @@
       25
      ],
      "why": [
-      -0.0,
+      0.0,
       -2.5,
       1.0
      ],
@@ -512,7 +512,7 @@
       "Bo Nix",
       "Drake Maye"
      ],
-     "chance": 0.2261
+     "chance": 0.2239
     },
     {
      "home": "JAX",
@@ -535,7 +535,7 @@
       "Trevor Lawrence",
       "Mason Rudolph"
      ],
-     "chance": 0.2873
+     "chance": 0.2836
     },
     {
      "home": "CIN",
@@ -558,7 +558,7 @@
       "Joe Burrow",
       "Patrick Mahomes"
      ],
-     "chance": 0.4332
+     "chance": 0.4311
     }
    ],
    "div": [
@@ -583,7 +583,7 @@
       "Josh Allen",
       "Drake Maye"
      ],
-     "chance": 0.2164
+     "chance": 0.2172
     },
     {
      "home": "JAX",
@@ -597,7 +597,7 @@
       20
      ],
      "why": [
-      1.6,
+      1.5,
       0.6,
       1.0
      ],
@@ -606,7 +606,7 @@
       "Trevor Lawrence",
       "Patrick Mahomes"
      ],
-     "chance": 0.1245
+     "chance": 0.1222
     }
    ],
    "final": {
@@ -614,7 +614,7 @@
     "away": "JAX",
     "pick": "BUF",
     "final": false,
-    "prob": 0.517,
+    "prob": 0.518,
     "by": 0.6,
     "pred": [
      25,
@@ -630,7 +630,7 @@
      "Josh Allen",
      "Trevor Lawrence"
     ],
-    "chance": 0.1964
+    "chance": 0.1979
    },
    "champ": "BUF"
   },
@@ -657,14 +657,14 @@
       "Caleb Williams",
       "Sam Darnold"
      ],
-     "chance": 0.1988
+     "chance": 0.1966
     },
     {
      "home": "NYG",
      "away": "MIN",
      "pick": "MIN",
      "final": false,
-     "prob": 0.673,
+     "prob": 0.672,
      "by": -5.8,
      "pred": [
       19,
@@ -680,7 +680,7 @@
       "J.J. McCarthy",
       "Kirk Cousins"
      ],
-     "chance": 0.3339
+     "chance": 0.3253
     },
     {
      "home": "CAR",
@@ -703,7 +703,7 @@
       "Bryce Young",
       "Jared Goff"
      ],
-     "chance": 0.2354
+     "chance": 0.2381
     }
    ],
    "div": [
@@ -728,7 +728,7 @@
       "Brock Purdy",
       "Kirk Cousins"
      ],
-     "chance": 0.2379
+     "chance": 0.2341
     },
     {
      "home": "CHI",
@@ -751,7 +751,7 @@
       "Caleb Williams",
       "Jared Goff"
      ],
-     "chance": 0.1247
+     "chance": 0.1229
     }
    ],
    "final": {
@@ -775,7 +775,7 @@
      "Brock Purdy",
      "Caleb Williams"
     ],
-    "chance": 0.189
+    "chance": 0.1958
    },
    "champ": "SF"
   },
@@ -800,7 +800,7 @@
     "Josh Allen",
     "Brock Purdy"
    ],
-   "chance": 0.1178
+   "chance": 0.1196
   }
  },
  "pairs": [
@@ -809,35 +809,35 @@
     "BUF",
     "SF"
    ],
-   "prob": 0.1178
+   "prob": 0.1196
   },
   {
    "teams": [
     "JAX",
     "SF"
    ],
-   "prob": 0.0853
+   "prob": 0.0851
   },
   {
    "teams": [
     "BUF",
     "CHI"
    ],
-   "prob": 0.0612
-  },
-  {
-   "teams": [
-    "BUF",
-    "MIN"
-   ],
-   "prob": 0.0454
+   "prob": 0.0609
   },
   {
    "teams": [
     "JAX",
     "CHI"
    ],
-   "prob": 0.0449
+   "prob": 0.0459
+  },
+  {
+   "teams": [
+    "KC",
+    "SF"
+   ],
+   "prob": 0.0447
   }
  ],
  "history": [
@@ -1225,6 +1225,48 @@
     "TB": 0.0,
     "TEN": 0.0,
     "WSH": 0.0008
+   }
+  },
+  {
+   "date": "2026-12-25",
+   "matchup": [
+    "BUF",
+    "SF"
+   ],
+   "pick": "SF",
+   "title": {
+    "ARI": 0.0,
+    "ATL": 0.0,
+    "BAL": 0.0,
+    "BUF": 0.1641,
+    "CAR": 0.0205,
+    "CHI": 0.1043,
+    "CIN": 0.0333,
+    "CLE": 0.0041,
+    "DAL": 0.0,
+    "DEN": 0.0437,
+    "DET": 0.0503,
+    "GB": 0.0034,
+    "HOU": 0.0,
+    "IND": 0.0,
+    "JAX": 0.1248,
+    "KC": 0.0555,
+    "LAC": 0.0,
+    "LAR": 0.0063,
+    "LV": 0.0,
+    "MIA": 0.0,
+    "MIN": 0.0648,
+    "NE": 0.0426,
+    "NO": 0.0,
+    "NYG": 0.0071,
+    "NYJ": 0.0,
+    "PHI": 0.0,
+    "PIT": 0.0091,
+    "SEA": 0.0521,
+    "SF": 0.2135,
+    "TB": 0.0,
+    "TEN": 0.0,
+    "WSH": 0.0004
    }
   }
  ]
