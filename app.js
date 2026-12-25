@@ -492,7 +492,23 @@ const show = async () => {
   [v.ready, v.finished].forEach(p => p.catch(() => {})); // skipped when another click comes first
 };
 
+// Sort the odds table. A column starts with its biggest numbers (names start at A); clicking again flips it.
+const sortBy = th => {
+  const key = th.firstElementChild.dataset.sort, now = th.getAttribute('aria-sort'), up = now ? now === 'descending' : key === 'name';
+  document.querySelectorAll('#odds [aria-sort]').forEach(e => e.removeAttribute('aria-sort'));
+  th.setAttribute('aria-sort', up ? 'ascending' : 'descending');
+  const rows = [...$('rows').children], from = new Map(rows.map(r => [r, r.getBoundingClientRect().top])), val = r => D.teams[r.dataset.t][key];
+  rows.sort((r, s) => {
+    const a = val(r), b = val(s);
+    if (a == null || b == null) return (a == null) - (b == null); // no number goes last either way
+    return (a < b ? -1 : a > b ? 1 : 0) * (up ? 1 : -1) || D.teams[s.dataset.t].title - D.teams[r.dataset.t].title;
+  });
+  $('rows').append(...rows);
+  if (!calm.matches) rows.forEach(r => { const d = from.get(r) - r.getBoundingClientRect().top; if (d) r.animate([{transform: `translateY(${d}px)`}, {transform: 'none'}], {duration: 400, easing: 'cubic-bezier(.2,.8,.2,1)'}); });
+};
+
 const wire = () => {
+  $('odds').tHead.addEventListener('click', e => { const th = e.target.closest('button')?.parentElement; if (th) sortBy(th); });
   const b = $('bracket'), focus = t => { b.classList.toggle('focus', Boolean(t)); b.querySelectorAll('.tile').forEach(e => e.classList.toggle('me', e.dataset.t === t)); };
   b.addEventListener('pointerover', e => e.pointerType === 'mouse' && focus(e.target.closest('.tile')?.dataset.t));
   b.addEventListener('pointerleave', () => focus());
