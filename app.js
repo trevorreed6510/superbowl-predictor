@@ -336,7 +336,11 @@ const poll = async () => {
       const was = Object.keys(live).map(id => id + live[id].state).join();
       got.flatMap(d => d.events).forEach(e => { if (e.status.type.state !== 'pre' && !/CANCELED|POSTPONED/.test(e.status.type.name)) live[e.id] = readLive(e); });
       refresh(was !== Object.keys(live).map(id => id + live[id].state).join());
-    } catch (e) { console.error(e); } // keep the last scores and try again
+    } catch (e) { // keep the last scores and try again
+      console.error(e);
+      const on = due.filter(m => kicked(m.g) && now - new Date(m.g.date) < 4 * HOUR);
+      if (on.length && !Object.keys(live).length) { $('live').hidden = false; $('livecards').innerHTML = `<p class="soft">Live scores for ${esc(on.map(title).join(' and '))} couldn't load. Trying again every 20 seconds.</p>`; }
+    }
   }
   const next = Math.min(...open.map(m => new Date(m.g.date) - 5 * 6e4 - now).filter(d => d > 0));
   timer = due.length ? setTimeout(poll, EVERY) : next < Infinity ? setTimeout(poll, Math.min(next + 1000, HOUR)) : 0;
@@ -347,7 +351,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && P)
 const refresh = changed => {
   const on = allGames().filter(m => liveOf(m.g)?.state === 'in');
   $('live').hidden = !on.length;
-  if (changed) $('livecards').innerHTML = on.map(gameCard).join('');
+  if (changed || !$('livecards').querySelector('.card')) $('livecards').innerHTML = on.map(gameCard).join('');
   if (changed && shown === 'REPORT') { reportView(); addBack(''); $('team').classList.add('still'); }
   document.querySelectorAll('[data-live]').forEach(el => {
     const m = findGame(el.dataset.live), box = document.createElement('template');
