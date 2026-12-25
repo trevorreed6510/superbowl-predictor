@@ -22,12 +22,13 @@ const reveal = root => root.querySelectorAll('.bar, .track, .field, .chance, .sc
 const home = () => {
   const d = D, T = d.teams, B = d.bracket, S = B.super, seed = t => T[t].seed;
   const lose = S.pick === S.home ? S.away : S.home, done = S.final;
-  const best = Object.keys(T).sort((a, b) => T[b].title - T[a].title);
+  const best = Object.keys(T).sort((a, b) => T[b].title - T[a].title || T[b].conf_odds - T[a].conf_odds || T[b].playoffs - T[a].playoffs || T[b].rating - T[a].rating);
   $('date').textContent = (done ? 'Final result, ' : '') + day(d.updated).toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric'});
   $('pick').textContent = `${T[S.pick].name} ${done ? 'beat' : 'over'} the ${T[lose].name} in the Super Bowl`;
   $('why').textContent = done ? '' : `The ${T[S.pick].name} win the whole thing in ${pct(T[S.pick].title)} of simulated seasons.` + (best[0] !== S.pick ? ` The ${T[best[0]].name} have the best overall odds at ${pct(T[best[0]].title)}, but lose in this bracket.` : '');
   if (Date.now() - new Date(d.updated) > 30 * 36e5 && !done) { $('stale').hidden = false; $('stale').firstChild.textContent = `This was last updated ${short(d.updated)}, so newer results may be missing.`; }
   if (d.seasonOver) $('bh').textContent = 'The playoff bracket';
+  if (done) $('rows').closest('section').querySelector('h2').textContent = 'The champion';
 $('bnote').textContent = 'The gold box marks the predicted winner. Click a round for its games and predicted scores, or a team for its full screen.';
 
   const tile = (g, t) => { const won = g.pick === t, odds = won ? g.prob : 1 - g.prob;
@@ -152,7 +153,7 @@ const teamView = t => {
   $('team').innerHTML = `<div class="in top"><a class="back" href="#bracket"><span aria-hidden="true">\u2190</span>Bracket</a></div>
 <header class="hero" id="hero" style="${paint(t)}"><div class="in"><p>${esc(x.record)}, ${beaten ? 'knocked out in the playoffs' : out ? 'eliminated' : `${x.conf} #${x.seed} seed`}</p><h1 tabindex="-1" id="tname">${esc(x.city)} ${esc(x.name)}</h1>
 <div class="odds">${[['Make the playoffs', x.playoffs], ['Get the top seed', p.bye], ['Reach the Super Bowl', x.conf_odds], ['Win it all', x.title]].map(([l, v]) => `<div><span class="big">${pct(v)}</span><span>${l}</span></div>`).join('')}</div></div></header>
-${n && !beaten ? `<section class="in"><h2>${out ? 'What has to change' : 'Their best path to the title'}</h2><p class="soft">Written ${short(n.date)}</p><p class="blurb">${esc(n.blurb)}</p><ul class="needs">${n.needs.map(need).join('')}</ul><div class="two"><div><h3>Biggest strength</h3><p>${esc(n.strength)}</p></div><div><h3>Biggest risk</h3><p>${esc(n.risk)}</p></div></div>${swap}${swing}</section>` : swing ? `<section class="in">${swing}</section>` : ''}
+${n && !beaten ? `<section class="in"><h2>${out ? 'What has to change' : D.seasonOver && x.title === 1 ? 'What they needed to win it' : 'Their best path to the title'}</h2><p class="soft">Written ${short(n.date)}, with the numbers from that day.${n.needs.some(q => q.stat) ? ' The gold lines are current.' : ''}</p><p class="blurb">${esc(n.blurb)}</p><ul class="needs">${n.needs.map(need).join('')}</ul><div class="two"><div><h3>Biggest strength</h3><p>${esc(n.strength)}</p></div><div><h3>Biggest risk</h3><p>${esc(n.risk)}</p></div></div>${swap}${swing}</section>` : swing ? `<section class="in">${swing}</section>` : ''}
 <section class="in"><h2>Stats</h2><p class="soft">Each bar shows the league rank. Gold means top eight.</p><div class="two"><div><h3>Basics</h3>${P.basic.map(stat).join('')}<h3>Team leaders</h3>${p.leaders.map(l => `<div class="row pair"><span>${esc(l.name)}<small>${esc(l.cat)}${l.gone ? ', no longer on the team' : ''}</small></span><b>${esc(l.line)}</b></div>`).join('')}</div><div><h3>Advanced</h3>${P.advanced.map(stat).join('')}</div></div></section>
 <section class="in"><h2>Lineup</h2><p class="key"><span><b class="o">O</b> Offense</span><span><b class="x">X</b> Defense</span><span><b class="y">Name</b> Yellow = injured</span></p><div class="sides"><div><h3>Offense</h3>${o}</div><div><h3>Defense</h3>${d}</div></div>
 ${hurt.length ? `<h3>Who is hurt</h3><div class="two">${hurt.map(i => `<div class="row pair"><span>${esc(i.name)}<small>${esc(i.pos)}${i.what ? ', ' + esc(i.what.toLowerCase()) : ''}</small></span><b>${esc(i.status)}</b></div>`).join('')}</div>` : ''}</section>
@@ -272,7 +273,7 @@ const schemes = (away, home) => {
 // Every game in one playoff round, each with a short tale of the tape.
 const roundView = R => {
   const T = D.teams, bye = /WILD/.test(R.key) ? Object.keys(T).find(t => T[t].conf === R.conf && T[t].seed === 1) : '';
-  $('team').innerHTML = `<header class="in"><h1 tabindex="-1" id="tname">${esc(R.name)}</h1><p class="soft">${R.games.every(b => b.final) ? 'Final scores and predictions.' : `If the playoffs started today, with predicted scores. These matchups can change each morning.`}${bye ? ` The ${esc(T[bye].name)} have the top seed and skip this round.` : ''}</p></header>`
+  $('team').innerHTML = `<header class="in"><h1 tabindex="-1" id="tname">${esc(R.name)}</h1><p class="soft">${R.games.every(b => b.final) ? 'Final scores.' : D.seasonOver ? 'Predicted scores for games still to be played.' : 'If the playoffs started today, with predicted scores. These matchups can change each morning.'}${bye ? ` The ${esc(T[bye].name)} have the top seed and skip this round.` : ''}</p></header>`
     + R.games.map((b, i) => {
       const m = projected(R, i), {home, away, g} = m, done = real(b)?.g.score, w = b.pick === home ? 1 : 0, pts = done ? [done[1], done[0]] : [b.pred[1], b.pred[0]];
       const club = (t, k) => `<span class="club${w === k ? ' won' : ''}" style="--team:${C[t][0]}"><small>#${T[t].seed} seed</small><b>${esc(T[t].name)}</b><strong>${pts[k]}</strong><small>${done ? 'final' : pct(k ? g.prob : 1 - g.prob) + ' to win'}</small></span>`;
@@ -295,7 +296,7 @@ const tapeView = ({g, home, away}) => {
   $('team').innerHTML = top(away, home, g, [g.pred[1], g.pred[0]], p.map(v => pct(v) + ' to win'))
     + `<section class="in"><h2>Tale of the tape</h2>${started ? '<p class="soft">This game has kicked off. The recap will be here after the next morning update.</p>' : ''}
 <p class="blurb">The predicted score is ${esc(names[w])} ${Math.max(...g.pred)}, ${esc(names[1 - w])} ${Math.min(...g.pred)}. ${esc(reason({g, home, away}))}</p>
-${g.projected ? `<p class="soft">This matchup is a projection from today's standings and can change each morning. It comes up in ${pct(g.chance)} of simulated seasons.</p>` : ''}
+${g.projected ? `<p class="soft">${D.seasonOver ? 'This matchup depends on the games before it.' : "This matchup is a projection from today's standings and can change each morning."} It comes up in ${pct(g.chance)} of simulated ${D.seasonOver ? 'playoffs' : 'seasons'}.</p>` : ''}
 <h3>Upset meter</h3>${upset({g, home, away}).html}</section>
 <section class="in"><h2>Head to head</h2><p>${esc(key)}</p>
 <div class="sidehead"><b>${esc(names[0])}</b><b>${esc(names[1])}</b></div>${rows}<p class="soft note">Bars show league rank, so longer is better. Gold marks the better team.</p></section>

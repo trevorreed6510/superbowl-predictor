@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25T07:44-06:00",
+ "updated": "2026-12-25T10:56-06:00",
  "season": 2026,
  "seasonOver": false,
  "runs": 20000,
@@ -166,7 +166,7 @@
    "clinch": null,
    "conf": "AFC",
    "rating": 2.1,
-   "playoffs": 1.0,
+   "playoffs": 0.9995,
    "conf_odds": 0.1154,
    "title": 0.0437,
    "week": -0.0049,
