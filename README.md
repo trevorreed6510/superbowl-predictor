@@ -1,4 +1,4 @@
-# Super Bowl prediction
+# Fourth & February
 
 A daily Super Bowl prediction from current NFL standings: https://trevorreed6510.github.io/superbowl-predictor/
 

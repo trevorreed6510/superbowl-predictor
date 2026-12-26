@@ -48,7 +48,7 @@ const home = () => {
   const game = g => `<div class="game">${tile(g, g.away)}${tile(g, g.home)}</div>`;
   const low = g => Math.min(seed(g.home), seed(g.away));
   const side = c => [[...B[c].wild].reverse(), [...B[c].div].sort((a, b) => low(a) - low(b)), [B[c].final]].map((gs, r) => `<div class="round" style="--r:${r}">${gs.map(game).join('')}</div>`);
-  $('bracket').innerHTML = '<div class="conf">AFC</div><div class="conf mid"></div><div class="conf">NFC</div>'
+  $('bracket').innerHTML = '<a class="conf afc" href="#afc">AFC<small>Standings</small></a><div class="conf mid"></div><a class="conf nfc" href="#nfc">NFC<small>Standings</small></a>'
     + [['AFC', 'wild'], ['AFC', 'div'], ['AFC', 'final'], ['super'], ['NFC', 'final'], ['NFC', 'div'], ['NFC', 'wild']].map(([c, k]) => { const key = k ? `${c}-${k}` : c, R = roundOf(key.toUpperCase()); return `<a class="cols" href="${R.games.length > 1 ? '#playoff-' + key.toLowerCase() : gameLink(R, 0)}" aria-label="${esc(R.name)}, see the tale of the tape">${k === 'wild' ? 'Wild card' : k === 'div' ? 'Division' : k ? c + ' title' : 'Super Bowl'}</a>`; }).join('')
     + side('AFC').join('') + `<div class="round super" style="--r:3">${cup}<div class="game">${tile(S, S.home)}${tile(S, S.away)}</div></div>` + side('NFC').reverse().join('');
 
@@ -78,7 +78,7 @@ const home = () => {
 };
 
 // Teams on the chart. Each keeps its color while it stays on; the choice is remembered in this browser.
-const INK = ['#f7b718', '#f6f4ee', '#5ea3ff', '#ff7a66', '#35c2a5', '#b78bff', '#ff8fc7', '#a6d854'], KEY = 'chart-teams';
+const INK = [...Array(8).keys()].map(n => `var(--c${n})`), KEY = 'chart-teams';
 let slots = [], fresh = new Set();
 const shown8 = () => slots.filter(Boolean);
 const toggle = t => {
@@ -121,18 +121,18 @@ const chart = () => {
   const s = $('chart'), T = D.teams, H = D.history, W = s.clientWidth, h = 290, L = 36, R = 86, lead = shown8();
   if (!W) return;
   s.setAttribute('aria-label', lead.length ? 'Title odds over time for the ' + lead.map(t => T[t].name).join(', ') : 'No teams picked');
-  if (!lead.length) { s.innerHTML = `<text x="${W / 2}" y="${h / 2}" text-anchor="middle" fill="#b3b0a7" font-size="16">Pick a team above to see its line.</text>`; return; }
+  if (!lead.length) { s.innerHTML = `<text x="${W / 2}" y="${h / 2}" text-anchor="middle" style="fill:var(--soft)" font-size="16">Pick a team above to see its line.</text>`; return; }
   const t0 = +day(H[0].date), end = H[H.length - 1], t1 = +day(end.date), hi = Math.max(.02, ...H.flatMap(e => lead.map(t => e.title[t]))) * 1.08;
   const X = e => L + (W - L - R) * (t1 > t0 ? (day(e.date) - t0) / (t1 - t0) : 1), Y = v => h - 28 - (h - 44) * v / hi, step = [.005, .01, .02, .05, .1, .2].find(n => hi / n <= 6);
   const shade = t => INK[slots.indexOf(t)];
   let o = '';
-  for (let v = 0; v <= hi; v += step) o += `<path d="M${L} ${Y(v)}H${W - R}" stroke="#232328"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" fill="#b3b0a7">${+(v * 100).toFixed(1)}%</text>`;
+  for (let v = 0; v <= hi; v += step) o += `<path d="M${L} ${Y(v)}H${W - R}" style="stroke:var(--dim)"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" style="fill:var(--soft)">${+(v * 100).toFixed(1)}%</text>`;
   let last = -99;
   const ys = lead.map(t => [t, Y(end.title[t])]).sort((a, b) => a[1] - b[1]).map(([t, y]) => [t, last = Math.max(y, last + 16)]);
   for (let i = ys.length - 1, lim = h - 28; i >= 0; i--, lim -= 16) ys[i][1] = Math.min(ys[i][1], lim);
-  lead.forEach(t => { o += `<path data-l="${esc(t)}"${fresh.has(t) ? ' class="l"' : ''} pathLength="1" d="M${H.map(e => X(e) + ' ' + Y(e.title[t])).join('L')}" fill="none" stroke="${shade(t)}" stroke-width="3" stroke-linejoin="round"/>`; });
-  ys.forEach(([t, y]) => { o += `<text data-l="${esc(t)}" x="${W - R + 8}" y="${y + 4}" fill="${shade(t)}" font-weight="600">${esc(T[t].name)}</text>`; });
-  o += `<text x="${L}" y="${h - 6}" fill="#b3b0a7">${short(H[0].date)}</text>` + (H.length > 1 ? `<text x="${W - R}" y="${h - 6}" text-anchor="end" fill="#b3b0a7">${short(end.date)}</text>` : '');
+  lead.forEach(t => { o += `<path data-l="${esc(t)}"${fresh.has(t) ? ' class="l"' : ''} pathLength="1" d="M${H.map(e => X(e) + ' ' + Y(e.title[t])).join('L')}" fill="none" style="stroke:${shade(t)}" stroke-width="3" stroke-linejoin="round"/>`; });
+  ys.forEach(([t, y]) => { o += `<text data-l="${esc(t)}" x="${W - R + 8}" y="${y + 4}" style="fill:${shade(t)}" font-weight="600">${esc(T[t].name)}</text>`; });
+  o += `<text x="${L}" y="${h - 6}" style="fill:var(--soft)">${short(H[0].date)}</text>` + (H.length > 1 ? `<text x="${W - R}" y="${h - 6}" text-anchor="end" style="fill:var(--soft)">${short(end.date)}</text>` : '');
   s.innerHTML = o;
   if (!s.classList.contains('wait')) fresh = new Set();
 };
@@ -307,7 +307,7 @@ ${versus(away, home, g, r.score)}<section class="in">${fold(g.id + '-stats', 'Te
 const chanceChart = (c, names) => {
   // Home chance to win, 0 to 1; the middle line is an even game.
   const pts = c.map((v, i) => `${(i / (c.length - 1) * 100).toFixed(2)} ${(v * 60).toFixed(2)}`).join('L');
-  return `<div class="chance"><span>${esc(names[0])}</span><svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30H100" stroke="#45454c" stroke-dasharray="1.5 1.5" vector-effect="non-scaling-stroke"/><path d="M${pts}" fill="none" stroke="#f7b718" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg><span>${esc(names[1])}</span></div>`;
+  return `<div class="chance"><span>${esc(names[0])}</span><svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30H100" style="stroke:var(--edge)" stroke-dasharray="1.5 1.5" vector-effect="non-scaling-stroke"/><path d="M${pts}" fill="none" style="stroke:var(--gold)" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg><span>${esc(names[1])}</span></div>`;
 };
 
 const duels = (away, home, keys) => keys.map(k => {
@@ -510,11 +510,31 @@ const gameView = m => {
   else if (G?.[m.g.id]) recapView(m, G[m.g.id]);
   else $('team').innerHTML = `<section class="in"><h1 tabindex="-1" id="tname">${esc(title(m))}</h1><p class="blurb">The final score was ${m.g.score[1]}\u2013${m.g.score[0]}. The full recap couldn't load. Try reloading the page.</p></section>`;
 };
+// Standings: one conference in the NFL's seeding order with its divisions tucked under it, or all 32 teams by record.
+const DIVS = {East: 'BUF MIA NE NYJ DAL NYG PHI WSH', North: 'BAL CIN CLE PIT CHI DET GB MIN', South: 'HOU IND JAX TEN ATL CAR NO TB', West: 'DEN KC LAC LV ARI LAR SEA SF'};
+const divOf = t => Object.keys(DIVS).find(d => DIVS[d].split(' ').includes(t));
+const isTable = k => ['AFC', 'NFC', 'STANDINGS'].includes(k), tableName = k => k === 'STANDINGS' ? 'NFL standings' : k + ' standings';
+const tally = gs => { const n = [0, 0, 0]; gs.forEach(({score: [a, b]}) => n[a > b ? 0 : a < b ? 1 : 2]++); return n.slice(0, n[2] ? 3 : 2).join('-'); };
+const standingsView = c => {
+  const T = D.teams, whole = c === 'STANDINGS', rate = t => { const [w, l, d = 0] = T[t].record.split('-').map(Number); return (w + d / 2) / (w + l + d || 1); };
+  const list = Object.keys(T).filter(t => whole || T[t].conf === c).sort((a, b) => whole ? rate(b) - rate(a) || T[b].diff - T[a].diff : T[a].seed - T[b].seed);
+  const played = t => P.teams[t].schedule.filter(g => g.type === 2 && g.score);
+  const streak = t => { const all = played(t).map(({score: [a, b]}) => a > b ? 'W' : a < b ? 'L' : 'T').reverse(), n = all.findIndex(r => r !== all[0]); return all.length ? all[0] + (n < 0 ? all.length : n) : 'n/a'; };
+  const out = t => T[t].clinch === 'e' || !T[t].playoffs;
+  const place = t => { const x = T[t], d = divOf(t); return x.seed <= 4 ? `${/[z*]/.test(x.clinch || '') || D.seasonOver ? 'Won' : 'Leads'} the ${d}` : x.seed <= 7 ? d + ', wild card' : d + (out(t) ? ', eliminated' : ''); };
+  const table = (teams, inDiv) => `<table class="stand"><thead><tr><th scope="col">Team</th><th scope="col">Record</th><th scope="col">${whole ? 'Seed' : inDiv ? 'Division' : 'Conf.'}</th><th scope="col">Point diff.</th><th scope="col">Streak</th><th scope="col">Make playoffs</th></tr></thead><tbody>${teams.map((t, i) => {
+    const x = T[t], rec = whole ? x.seed : tally(played(t).filter(g => T[g.opp].conf === c && (!inDiv || divOf(g.opp) === divOf(t))));
+    return `${!inDiv && !whole && i === 7 ? '<tr class="cut"><td colspan="6">Outside the playoffs</td></tr>' : ''}<tr data-t="${esc(t)}"${t === myTeam() ? ' class="me"' : ''}><td><div><i style="--team:${C[t][0]}">${whole ? i + 1 : x.seed}</i><span><a href="${link(t)}">${esc(x.name)}</a><small>${inDiv ? `#${x.seed} in the ${c}` : whole ? `${x.conf} ${divOf(t)}${out(t) ? ', eliminated' : ''}` : place(t)}</small></span></div></td><td>${esc(x.record)}</td><td>${rec}</td><td>${x.diff > 0 ? '+' : x.diff < 0 ? '\u2212' : ''}${Math.abs(x.diff)}</td><td>${streak(t)}</td><td>${pct(x.playoffs)}</td></tr>`; }).join('')}</tbody></table>`;
+  $('team').innerHTML = `<header class="in"><h1 tabindex="-1" id="tname">${tableName(c)}</h1><p class="soft">${whole ? 'All 32 teams by record, then point difference.' : 'In playoff order. The top seven get in, and the top seed skips the first round.'} Updated each morning.</p><nav class="weeks" aria-label="Standings">${['STANDINGS', 'AFC', 'NFC'].map(k => `<a href="${link(k)}"${k === c ? ' aria-current="page"' : ''}>${k === 'STANDINGS' ? 'All teams' : k}</a>`).join('')}</nav></header>
+<section class="in">${table(list)}</section>${whole ? '' : `<section class="in">${fold(c + '-divisions', 'By division', 'East, North, South, West', `<div class="two">${Object.keys(DIVS).map(d => `<div><h3>${c} ${d}</h3>${table(list.filter(t => divOf(t) === d), true)}</div>`).join('')}</div>`)}</section>`}`;
+};
+
 // Goes back to the team or round this screen was opened from.
 const addBack = from => $('team').insertAdjacentHTML('afterbegin', `<div class="in top"><a class="back" href="${from ? '#' + from.toLowerCase() : '#bracket'}"><span aria-hidden="true">\u2190</span>${from ? esc(find(from).name) : 'Bracket'}</a></div>`);
 // What a hash points at: a team, a playoff round, or a game.
 const find = h => {
   if (h === 'GAMES' || h.startsWith('GAMES-')) return {name: 'Upcoming games', view: () => weekView(h.slice(6))};
+  if (isTable(h)) return {name: tableName(h), view: () => standingsView(h)};
   if (h === 'REPORT') return {name: 'Report card', view: reportView};
   if (h.startsWith('GAME-')) { const game = findGame(h.slice(5)); return game && {game}; }
   if (h.startsWith('PLAYOFF-')) {
@@ -525,8 +545,8 @@ const find = h => {
   return D.teams[h] && P.teams[h] ? {team: h, name: D.teams[h].name, view: () => teamView(h)} : null;
 };
 
-const scrolls = {}, depth = k => !k ? 0 : !find(k)?.game ? 1 : 2;
-let via = '';
+const scrolls = {}, depth = k => !k ? 0 : isTable(k) ? .5 : !find(k)?.game ? 1 : 2;
+let via = '', table = ''; // where a game, and a team, were opened from
 const show = async () => {
   const h = location.hash.slice(1).toUpperCase(), ready = D && P;
   const at = ready && h ? find(h) : null, match = at?.game, t = at ? h : '';
@@ -537,6 +557,7 @@ const show = async () => {
   shown = t;
   if (match?.g.score) { G = await (G || get('games.json').catch(e => console.error(e))); if (t !== shown) return; }
   if (!match) via = t; else if (at.round) via = at.round;
+  if (at?.team) table = isTable(was) ? was : find(was)?.game ? table : '';
   const from = document.querySelector('[data-go="1"]'), up = depth(t) < depth(was);
   const swap = () => {
     if (from) from.style.viewTransitionName = '';
@@ -544,9 +565,10 @@ const show = async () => {
     $('team').classList.remove('still');
     if (match) gameView(match); else if (t) at.view();
     if (t && !at.team) addBack(match ? via : '');
+    else if (t && table) { const b = $('team').querySelector('.back'); b.href = link(table); b.lastChild.data = tableName(table); }
     $('team').dataset.t = t;
     $('team').hidden = !t; $('home').hidden = Boolean(t);
-    document.title = (match ? title(match) + ', ' : t ? at.name + ', ' : '') + 'Super Bowl prediction';
+    document.title = (match ? title(match) + ', ' : t ? at.name + ', ' : '') + (t ? 'Fourth & February' : 'Fourth & February: a daily Super Bowl prediction');
     scrollTo(0, up ? scrolls[t] || 0 : 0);
     if (t) { if ($('hero')) $('hero').style.viewTransitionName = from ? 'team' : ''; $('tname')?.focus({preventScroll: true}); }
     if (from) delete from.dataset.go;
@@ -587,6 +609,7 @@ const wire = () => {
     follow(on ? shown : ''); s.setAttribute('aria-pressed', on); s.textContent = on ? 'Your team' : 'Make this my team';
   });
   $('team').addEventListener('click', e => { const a = e.target.closest('.games a'); if (a) a.dataset.go = 1; });
+  $('team').addEventListener('click', e => { const r = e.target.closest('.stand tr[data-t]'); if (r && !e.target.closest('a')) location.hash = link(r.dataset.t); });
   $('rows').addEventListener('click', e => { const r = e.target.closest('tr'); if (r && !e.target.closest('a')) location.hash = link(r.dataset.t); });
   $('jump').addEventListener('change', e => { if (e.target.value) location.hash = link(e.target.value); e.target.value = ''; });
   const play = e => { const c = e.currentTarget; c.classList.remove('go'); void c.offsetWidth; c.classList.add('go'); };
@@ -596,6 +619,17 @@ const wire = () => {
   reveal($('home'));
   addEventListener('hashchange', show);
 };
+
+// Dark or light. Dark is the default, and the choice is remembered in this browser. The page's head applies it before anything shows.
+const page = document.documentElement, mode = $('mode');
+const label = () => { mode.title = `Switch to ${page.classList.contains('light') ? 'dark' : 'light'} mode`; mode.setAttribute('aria-label', mode.title); };
+mode.addEventListener('click', () => {
+  const flip = () => { const on = page.classList.toggle('light'); label(); try { on ? localStorage.setItem('mode', 'light') : localStorage.removeItem('mode'); } catch {} };
+  if (!document.startViewTransition || calm.matches) return flip();
+  const v = document.startViewTransition(flip);
+  [v.ready, v.finished].forEach(p => p.catch(() => {}));
+});
+label();
 
 // Always checks for a newer file, so the page never mixes yesterday's odds with today's.
 const get = f => fetch(f, {cache: 'no-cache'}).then(r => { if (!r.ok) throw Error(f + ' ' + r.status); return r.json(); });
