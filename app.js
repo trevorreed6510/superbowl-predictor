@@ -26,7 +26,19 @@ const fold = (key, label, note, body, h = 2) => `<details class="fold" data-fold
 document.addEventListener('toggle', e => { const k = e.target.dataset?.fold; if (k) opened[e.target.open ? 'add' : 'delete'](k); }, true);
 // Bars grow when they come into view.
 const eye = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.remove('wait'); eye.unobserve(e.target); } }));
-const reveal = root => root.querySelectorAll('.bar, .track, .field, .chance, .score, #chart').forEach(e => { e.classList.add('wait'); eye.observe(e); });
+// Whatever is below the screen dissolves in the first time it's scrolled to. Only this script hides anything, so a page without it still shows it all.
+const faded = new WeakSet();
+const arrive = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forEach(({target: e}, i) => {
+  arrive.unobserve(e); e.classList.remove('below');
+  e.animate([{opacity: 0, filter: 'blur(6px)', transform: 'translateY(24px)'}, {opacity: 1, filter: 'none', transform: 'none'}], {duration: 1000, delay: Math.min(i, 6) * 60, easing: 'ease', fill: 'backwards'});
+}));
+const reveal = root => {
+  root.querySelectorAll('.bar, .track, .field, .chance, .score, #chart').forEach(e => { e.classList.add('wait'); eye.observe(e); });
+  if (calm.matches) return;
+  const late = [...root.querySelectorAll('section > :not(table, .cards, #livecards), tbody tr, .card')].filter(e => !faded.has(e) && !e.parentElement.closest('.fold') && e.getBoundingClientRect().top >= innerHeight);
+  root.querySelectorAll('section > *, tbody tr, .card').forEach(e => faded.add(e));
+  late.forEach(e => { e.classList.add('below'); arrive.observe(e); });
+};
 
 const home = () => {
   const d = D, T = d.teams, B = d.bracket, S = B.super, seed = t => T[t].seed;
