@@ -12,7 +12,7 @@ select{background:var(--bg);color:var(--ink);border:1px solid #55555e;border-rad
 select:hover{border-color:var(--gold)}
 h1:focus-visible{outline:0!important}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-section{padding-block:30px}section+section{border-top:1px solid var(--line)}
+section{padding-block:26px}section+section{border-top:1px solid var(--line)}
 #stale{background:#7a1420;padding:10px 0;margin-top:12px}
 
 /* bracket */
@@ -124,6 +124,19 @@ td a{font-weight:600;text-decoration:none;display:block}td small{color:var(--sof
 .line2 i{font-style:normal;font-weight:600;text-align:center;color:#fff;padding:5px 0;border-radius:4px;background:linear-gradient(rgb(255 255 255/.1),transparent) var(--team);box-shadow:inset 0 0 0 1px rgb(255 255 255/.16)}
 .line2 b{font-size:19px}.line2 small{color:var(--soft);font-size:14px}.line2 strong{font:800 30px/1 "Saira Extra Condensed","Arial Narrow",Impact,sans-serif;text-align:right}.line2.won i{outline:3px solid var(--gold)}.line2.won strong{color:var(--gold)}
 
+/* sections that start closed */
+.fold{border-top:1px solid var(--line);margin-top:14px}section>.fold:only-child{border:0;margin-block:-12px}
+.fold>summary{display:flex;align-items:center;gap:4px 14px;min-height:48px;cursor:pointer;list-style:none;transition:color .2s}.fold>summary::-webkit-details-marker{display:none}
+.fold>summary h2,.fold>summary h3{margin:0;flex:none}.fold>summary small{color:var(--soft);font-size:14px;line-height:1.2;margin-left:auto;text-align:right}
+.fold>summary::after{content:"";flex:none;width:9px;height:9px;margin:-5px 4px 0 0;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .25s var(--ease),border-color .2s}.fold>summary:not(:has(small))::after{margin-left:auto}
+.fold[open]>summary::after{transform:translateY(5px) rotate(225deg)}.fold>summary:hover{color:var(--gold)}.fold>summary:hover::after{border-color:var(--gold)}
+.fold[open]{padding-bottom:18px}h4{font-size:15px;margin:8px 0 2px;color:var(--soft);font-weight:600}
+.plain{width:100%;min-height:48px;background:none;color:var(--ink);border:0;border-top:1px solid var(--line);font:600 16px "Saira Semi Condensed",Arial,sans-serif;cursor:pointer;transition:color .2s}.plain:hover{color:var(--gold)}
+.short tr:nth-child(n+9):not(.me){display:none}.short~#gone{display:none}thead tr{display:table-row!important}
+#rows .me td:first-child a{color:var(--gold)}
+#tolive{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid #ff4d4d;border-radius:6px;background:none;color:var(--ink);font:600 16px "Saira Semi Condensed",Arial,sans-serif;cursor:pointer}
+#livehead{outline:0}#livecards .fold{margin-top:14px}
+
 /* my team */
 .ask{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px}.ask h2{margin:0}
 .fan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);align-items:center;gap:14px 30px;margin-top:14px;padding:16px 18px;border-radius:6px;border-bottom:5px solid;color:#fff;text-decoration:none;transition:filter .2s}.fan:hover{filter:brightness(1.15)}
@@ -140,7 +153,7 @@ strong.guess{color:transparent!important;-webkit-text-stroke:1.5px var(--ink)}.l
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff4d4d;margin-right:8px;vertical-align:middle}
 .still,.still *{animation:none!important}.still .dot{animation:pulse 1.6s ease-in-out infinite!important}
 
-@media(max-width:700px){.tile.won{outline-width:3px}.two,.needs{grid-template-columns:minmax(0,1fr);gap:18px}.two{gap:0}td,th{font-size:14px;padding-inline:3px}th button{gap:3px}.sort{width:7px;height:12px}th{font-size:13px}.bar{width:18%}.bar i{width:calc(var(--w)*44px)}}
+@media(max-width:700px){.tile.won{outline-width:3px}.two,.needs{grid-template-columns:minmax(0,1fr);gap:18px}.two{gap:0}.two>div+div>.fold{margin-top:0}td,th{font-size:14px;padding-inline:3px}th button{gap:3px}.sort{width:7px;height:12px}th{font-size:13px}.bar{width:18%}.bar i{width:calc(var(--w)*44px)}}
 
 @media(prefers-reduced-motion:no-preference){
  @keyframes rise{from{opacity:0;transform:translateY(10px)}}
@@ -169,6 +182,7 @@ strong.guess{color:transparent!important;-webkit-text-stroke:1.5px var(--ink)}.l
  .cup.go .ball{animation:rock .9s var(--ease)}
  .cup.go .shine{animation:sweep .8s .1s ease-in-out}
  .cup.go .spark{animation:spark .8s calc(var(--n)*25ms) ease-out}
+ .fold[open]>:not(summary){animation:rise .35s var(--ease)}
  ::view-transition-group(team){animation-duration:.4s;animation-timing-function:var(--ease)}
  ::view-transition-old(root),::view-transition-new(root){animation-duration:.25s}
 }
