@@ -108,7 +108,7 @@ td a{font-weight:600;text-decoration:none;display:block}td small{color:var(--sof
 .score{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center;border-top:1px solid var(--line);padding:9px 0;font-variant-numeric:tabular-nums}.score>b:first-child{background:var(--team);box-shadow:inset 0 0 0 1px rgb(255 255 255/.16);text-align:center;padding:3px 0}.score small{display:block;color:var(--soft);font-size:13px}
 .form{display:flex;gap:6px;margin-bottom:12px}.form a{width:44px;height:44px;display:grid;place-items:center;text-decoration:none;font-weight:600;background:#26262c;transition:transform .2s var(--ease)}.form a:hover{transform:translateY(-3px)}.form .W{background:var(--gold);color:#17130a}
 
-.upset{margin-block:12px}.upset>div:first-child{display:flex;justify-content:space-between;gap:12px;margin-bottom:6px}.upset b{color:var(--gold)}.upset .track{height:8px}.upset .track i{background:var(--gold)}
+.upset{margin-block:12px}.upset>div:first-child{display:flex;justify-content:space-between;gap:12px;margin-bottom:6px}.upset b{color:var(--gold)}.upset .odd{margin-top:0;height:10px}
 .clash{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;color:#fff;text-decoration:none;transition:transform .25s var(--ease)}.clash:hover{transform:translateY(-3px)}
 .club{background:linear-gradient(rgb(255 255 255/.1),transparent) var(--team);box-shadow:inset 0 0 0 1px rgb(255 255 255/.16);border-radius:6px;padding:14px 16px;display:grid;line-height:1.2}.club:last-child{text-align:right}.club.won{outline:4px solid var(--gold)}
 .club b,.club strong{font:800 clamp(26px,5vw,38px)/1.05 "Saira Extra Condensed","Arial Narrow",Impact,sans-serif}.club strong{font-size:clamp(42px,9vw,64px);margin-top:4px}
@@ -123,6 +123,18 @@ td a{font-weight:600;text-decoration:none;display:block}td small{color:var(--sof
 .line2{display:grid;grid-template-columns:50px minmax(0,1fr) auto 38px;gap:12px;align-items:center;line-height:1.2;font-variant-numeric:tabular-nums}
 .line2 i{font-style:normal;font-weight:600;text-align:center;color:#fff;padding:5px 0;border-radius:4px;background:linear-gradient(rgb(255 255 255/.1),transparent) var(--team);box-shadow:inset 0 0 0 1px rgb(255 255 255/.16)}
 .line2 b{font-size:19px}.line2 small{color:var(--soft);font-size:14px}.line2 strong{font:800 30px/1 "Saira Extra Condensed","Arial Narrow",Impact,sans-serif;text-align:right}.line2.won i{outline:3px solid var(--gold)}.line2.won strong{color:var(--gold)}
+
+/* my team */
+.ask{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px}.ask h2{margin:0}
+.fan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);align-items:center;gap:14px 30px;margin-top:14px;padding:16px 18px;border-radius:6px;border-bottom:5px solid;color:#fff;text-decoration:none;transition:filter .2s}.fan:hover{filter:brightness(1.15)}
+.fan b{display:block;font:800 clamp(28px,6vw,40px)/1.05 "Saira Extra Condensed","Arial Narrow",Impact,sans-serif}.fan .odds{grid-template-columns:repeat(3,minmax(0,1fr));margin:0}
+.fan .big{font:800 clamp(28px,6vw,40px)/1.05 "Saira Extra Condensed","Arial Narrow",Impact,sans-serif}
+.next{margin-top:12px;max-width:none}
+a.row{color:inherit;text-decoration:none;transition:background .2s}a.row:hover{background:#19191d}.row b{text-align:right}.up,.up small{color:var(--gold)}.row .up small{color:var(--soft);font-weight:400}
+.star,#fresh{background:var(--bg);color:var(--ink);border:1px solid #6b6b74;border-radius:6px;min-height:44px;padding:0 14px;font:600 15px "Saira Semi Condensed",Arial,sans-serif;cursor:pointer;transition:border-color .2s,color .2s}.star:hover,.star[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+#fresh{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:5;background:var(--gold);color:#17130a;border-color:var(--gold)}
+/* A predicted score is only an outline. A real one is solid. */
+strong.guess{color:transparent!important;-webkit-text-stroke:1.5px var(--ink)}.line2 .guess{-webkit-text-stroke-width:1px}.line2.won .guess{-webkit-text-stroke-color:var(--gold)}
 
 /* live */
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff4d4d;margin-right:8px;vertical-align:middle}
@@ -161,4 +173,5 @@ td a{font-weight:600;text-decoration:none;display:block}td small{color:var(--sof
  ::view-transition-old(root),::view-transition-new(root){animation-duration:.25s}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.tile:hover,.tile:active,.man:hover,.clash:hover,.card:hover,.weeks a:hover,.more:hover span,.games a:hover,.form a:hover,.back:hover span{transform:none}#rows tr:hover td:first-child{padding-left:4px}}
+@media(max-width:700px){.fan{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.sides{grid-template-columns:minmax(0,1fr)}}
