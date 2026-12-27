@@ -1,18 +1,43 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Fourth &amp; February: a daily Super Bowl prediction</title>
-<meta name="claude:search" content="Fourth &amp; February, a daily NFL Super Bowl prediction. It shows a playoff bracket filled from today's standings with a model's pick for every game, plus each team's title odds and how they have moved. Pick which teams the odds chart compares. See this week's games with predicted scores, and a report card on how the picks have done. Follow a team to see who to root for each week and why its odds moved. Full NFL standings, or just the AFC or NFC. Live scores while games are on. Click any team for its stats, advanced stats, starting lineup, injuries, schedule and a note on what it needs to win. Minimalist, lightly animated, with dark and light modes. Also a playoff predictor or power ranking.">
+<meta name="claude:search" content="Fourth &amp; February, a daily NFL Super Bowl prediction. The home page explains how it works. The Playoffs screen shows a playoff bracket filled from today's standings with a model's pick for every game, plus each team's title odds and how they have moved. Pick which teams the odds chart compares. See this week's games with predicted scores, and a report card on how the picks have done. Follow a team to see who to root for each week and why its odds moved. Full NFL standings, or just the AFC or NFC. Live scores while games are on. Click any team for its stats, advanced stats, starting lineup, injuries, schedule and a note on what it needs to win. Minimalist, lightly animated, with dark and light modes. Also a playoff predictor or power ranking.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='16' cy='16' rx='9' ry='15' transform='rotate(35 16 16)' fill='%23f7b718'/%3E%3C/svg%3E">
 <meta name="description" content="A Super Bowl prediction from today's NFL standings, updated every morning.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Extra+Condensed:wght@600;800&family=Saira+Semi+Condensed:wght@400;600&display=swap">
-<link rel="stylesheet" href="style.css?v=b02f1d23">
+<link rel="stylesheet" href="style.css?v=a67574c5">
 <script>try{if(localStorage.getItem('mode')==='light')document.documentElement.classList.add('light')}catch{}</script>
 </head><body>
-<div class="in sitebar"><a class="brand" href="#">Fourth <i>&amp;</i> February</a><button type="button" id="mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g><path class="moon" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button></div>
-<div id="home">
-<header class="in"><div class="top"><span id="date">Loading today's prediction</span><select id="jump" aria-label="Go to a team"><option value="">Go to a team</option></select></div>
-<h1 id="pick" tabindex="-1">Super Bowl prediction</h1><p class="soft sub" id="why"></p></header><div id="rest" hidden><header class="in"><nav class="weeks" aria-label="More"><button type="button" id="tolive" hidden></button><a href="#games">Games</a><a href="#standings">Standings</a><a href="#report">Report card</a></nav></header>
+<header class="site"><div class="in sitebar"><a class="brand" href="#">Fourth <i>&amp;</i> February</a><div class="tools2"><select id="jump" aria-label="Go to a team"><option value="">Go to a team</option></select><button type="button" id="mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g><path class="moon" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button></div></div>
+<nav class="in menu" id="menu" aria-label="Main"><a href="#playoffs">Playoffs</a><a href="#games">Games</a><a href="#standings">Standings</a><a href="#report">Report card</a></nav></header>
+<main id="front">
+<header class="in intro"><h1 id="fronthead" tabindex="-1">The NFL season, predicted every morning</h1><p class="blurb">Fourth &amp; February plays out the rest of the season 40,000 times each day and counts what happens. It picks every game and predicts who wins the Super Bowl. The name joins fourth down, football's last chance, with the month the season ends.</p></header>
+<section class="in"><h2>Today</h2><p class="soft" id="updated">Loading today's prediction</p><div class="now" id="now"></div></section>
+<section class="in"><h2>What's here</h2><div class="doors">
+<a class="row pair" href="#playoffs"><span><b>Playoffs</b><small>The predicted bracket, title odds and how they have moved, plus your team.</small></span><i aria-hidden="true">&rarr;</i></a>
+<a class="row pair" href="#games"><span><b>Games</b><small>Every game left, with a pick, a win chance and a predicted score. Live scores while they're on.</small></span><i aria-hidden="true">&rarr;</i></a>
+<a class="row pair" href="#standings"><span><b>Standings</b><small>All 32 teams, or just the AFC or NFC. Open a team for its stats, lineup and injuries.</small></span><i aria-hidden="true">&rarr;</i></a>
+<a class="row pair" href="#report"><span><b>Report card</b><small>How the picks have done, right and wrong. Each one is saved before kickoff.</small></span><i aria-hidden="true">&rarr;</i></a>
+</div></section>
+<section class="in"><h2>How it works</h2><ol class="steps">
+<li><h3>Rate every team</h3><p>Each team gets a rating from its point margins this season, adjusted for the opponent and home field. Blowouts count for at most 24 points.</p></li>
+<li><h3>Adjust for quarterbacks</h3><p>A new starter moves the rating by the gap between the two quarterbacks. An injured one is left out until the date ESPN expects a return.</p></li>
+<li><h3>Play out the season</h3><p>Every remaining game and every playoff round, thousands of times, with some luck in each game and some doubt about each rating.</p></li>
+<li><h3>Count the results</h3><p>A team that wins the Super Bowl in 3 of every 10 simulated seasons has title odds of 30%.</p></li>
+</ol></section>
+<section class="in"><h2>How to read it</h2><div class="two notes">
+<div><h3>A percentage is not a promise</h3><p>A team at 70% should still lose 3 times in 10. Even a title favorite can fall short, because so much can happen first.</p></div>
+<div><h3>Later weeks</h3><p>Picks for later games will change with results and injuries. Only the last pick before kickoff is graded.</p></div>
+<div><h3>Predicted and real scores</h3><p>Outlined numbers are predictions. Solid ones are real. Gold marks the pick or the winner.</p></div>
+<div><h3>When it updates</h3><p>Picks and odds change once a day, around 8 AM Central. Live scores load during games but don't change the odds until morning.</p></div>
+</div></section>
+<section class="in"><h2>How good is it?</h2><p>On 2,100 games from 2011 to 2021, it picked 66% of winners. Betting lines got 67%, and always taking the team with the better record got 63%. <span id="sofar"></span> It doesn't account for trades, rested starters or injuries at other positions. <a href="#report">See the report card</a>.</p>
+<details class="fold" data-fold="method"><summary><h3>The full method</h3><small>Seeding, quarterbacks and testing</small></summary><p id="how" class="soft"></p></details></section>
+</main>
+<div id="home" hidden>
+<header class="in"><p class="soft day" id="date"></p>
+<h1 id="pick" tabindex="-1">Super Bowl prediction</h1><p class="soft sub" id="why"></p><button type="button" id="tolive" hidden></button></header><div id="rest" hidden>
 <div id="stale" hidden><p class="in"></p></div>
 <main>
 <section class="in"><h2 id="bh">If the playoffs started today</h2><p class="soft" id="bnote"></p><div class="bracket" id="bracket"></div></section>
@@ -20,9 +45,8 @@
 <section class="in" id="mine"></section>
 <section class="in"><h2>Every team still in it</h2><p class="soft" id="moved"></p><table id="odds" class="short"><thead><tr><th><button type="button" data-sort="name">Team<svg class="sort" viewBox="0 0 10 16" aria-hidden="true"><path d="M5 0l4.5 6h-9z"/><path d="M5 16l4.5-6h-9z"/></svg></button></th><th><button type="button" data-sort="playoffs">Make playoffs<svg class="sort" viewBox="0 0 10 16" aria-hidden="true"><path d="M5 0l4.5 6h-9z"/><path d="M5 16l4.5-6h-9z"/></svg></button></th><th><button type="button" data-sort="conf_odds">Reach Super Bowl<svg class="sort" viewBox="0 0 10 16" aria-hidden="true"><path d="M5 0l4.5 6h-9z"/><path d="M5 16l4.5-6h-9z"/></svg></button></th><th class="bar" aria-sort="descending"><button type="button" data-sort="title">Win it all<svg class="sort" viewBox="0 0 10 16" aria-hidden="true"><path d="M5 0l4.5 6h-9z"/><path d="M5 16l4.5-6h-9z"/></svg></button></th><th><button type="button" data-sort="week">7-day change<svg class="sort" viewBox="0 0 10 16" aria-hidden="true"><path d="M5 0l4.5 6h-9z"/><path d="M5 16l4.5-6h-9z"/></svg></button></th></tr></thead><tbody id="rows"></tbody></table><button type="button" class="plain" id="all" aria-expanded="false" aria-controls="rows"></button><p class="soft" id="gone"></p></section>
 <section class="in"><h2>Title odds over time</h2><svg id="chart" role="img"></svg><details class="fold" data-fold="chart"><summary><h3>Choose teams</h3><small>Compare up to eight</small></summary><div id="chips" role="group" aria-label="Teams on the chart"></div><div class="tools"><select id="addgone" aria-label="Add an eliminated team"></select><button type="button" id="reset">Show the top five</button><span class="soft" id="limit" role="status"></span></div><p class="soft note" id="cnote"></p></details></section>
-<section class="in"><h2>How the prediction works</h2><p id="how" class="soft"></p><details class="fold" data-fold="method"><summary><h3>The full method</h3><small>Quarterbacks, scores and data</small></summary><p id="how2" class="soft"></p></details></section>
 </main></div></div>
 <main id="team" hidden></main>
 <button type="button" id="fresh" hidden>New odds are in. Show them</button>
-<script src="app.js?v=ec2faab3"></script>
+<script src="app.js?v=cc3a4e27"></script>
 </body></html>

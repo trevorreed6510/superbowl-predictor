@@ -21,7 +21,7 @@ const cup = `<button class="cup" id="cup" aria-label="Trophy, press to animate">
 
 const swap2 = (away, home, p) => `<div class="odd" aria-hidden="true"><i style="flex:${1 - p};--team:${C[away][0]}"></i><i style="flex:${p};--team:${C[home][0]}"></i></div>`;
 const isOut = t => { const x = D.teams[t]; return x.clinch === 'e' || !x.playoffs || (D.seasonOver && !x.title); };
-let D, P, shown = '', opener;
+let D, P, shown = '';
 // Sections that start closed. The label says what's inside. Opened ones stay open until the page is reloaded,
 // also when a live score or the Back link redraws them.
 const opened = new Set();
@@ -81,8 +81,7 @@ const home = () => {
   if (d.weekAgo && Math.round((day(d.updated) - day(d.weekAgo)) / 864e5) !== 7) document.querySelector('[data-sort=week]').firstChild.data = 'Since ' + short(d.weekAgo);
   const first = d.history.findIndex(e => !e.backfilled);
   $('cnote').textContent = first > 0 ? `Points before ${short(d.history[first].date)} were worked out afterward, using only the games played by then.` : '';
-  $('how').textContent = `Each team is rated on its point margins this season, adjusted for opponents and home field. The model plays out the rest of the season ${d.runs.toLocaleString('en-US')} times and counts who wins. Quarterback changes count. Other injuries, trades and resting starters don't. In testing on 2022 to 2025 games, it picked about two out of three winners. Odds update each morning, not during games.`;
-  $('how2').textContent = `Seeding follows the NFL's tiebreakers. A quarterback change moves the rating by the gap between the two, based on three seasons of play and ESPN's expected return dates. Predicted scores combine the expected margin with how many points each team's games usually have, and missed by about seven points a team in testing. Who to root for compares the simulated seasons where a game went one way with those where it went the other, and leaves out differences under two points. Data comes from ESPN and nflverse.`;
+  $('how').textContent = `The season is played out ${d.runs.toLocaleString('en-US')} times, and seeding follows the NFL's tiebreakers. A quarterback change moves the rating by the gap between the two, based on three seasons of play. Predicted scores combine the expected margin with how many points each team's games usually have, and missed by about seven points a team in testing. Who to root for compares the simulated seasons where a game went one way with those where it went the other, and leaves out differences under two points. The 2,100 test games are from Week 6 on, use only what had happened before each game plus who started at quarterback, and were not used to tune the model. On 2022 to 2025, the seasons it was tuned on, it picked 68%. Data comes from ESPN and nflverse.`;
   const more = open => { $('odds').classList.toggle('short', !open); $('all').setAttribute('aria-expanded', open); $('all').textContent = open ? 'Show fewer teams' : `Show all ${inIt.length} teams`; };
   $('all').hidden = inIt.length <= 8;
   more(inIt.length <= 8);
@@ -222,7 +221,7 @@ const teamView = t => {
   const nx = p.schedule.find(g => !g.score), sw = p.next;
   const swing = nx && sw && sw.win && sw.lose && !out ? `<h3>What the next game is worth</h3>${[['Win', sw.win], ['Lose', sw.lose]].map(([w, s], i) => `<div class="row${i ? '' : ' good'}"><span>${w} ${nx.where === 'at' ? 'at' : 'against'} the ${esc(T[nx.opp].name)}<small>${pct(s.playoffs)} to make the playoffs, ${pct(s.bye)} for the top seed</small></span><b>${pct(s.title)}</b><span class="soft">title</span><div class="track"><i style="width:${s.title / Math.max(sw.win.title, sw.lose.title, .001) * 100}%"></i></div></div>`).join('')}` : '';
   const games = p.schedule.map((g, i) => tile(t, g, i)).join(''), fan = [rooting(t, !swing), causes(t)].filter(Boolean);
-  $('team').innerHTML = `<div class="in top"><a class="back" href="#bracket"><span aria-hidden="true">\u2190</span>Bracket</a><button type="button" class="star" aria-pressed="${myTeam() === t}">${myTeam() === t ? 'Your team' : 'Make this my team'}</button></div>
+  $('team').innerHTML = `<div class="in top"><a class="back" href="#playoffs"><span aria-hidden="true">\u2190</span>Playoffs</a><button type="button" class="star" aria-pressed="${myTeam() === t}">${myTeam() === t ? 'Your team' : 'Make this my team'}</button></div>
 <header class="hero" id="hero" style="${paint(t)}"><div class="in">${logo(t)}<p>${esc(x.record)}, ${beaten ? 'knocked out in the playoffs' : out ? 'eliminated' : `${x.conf} #${x.seed} seed`}</p><h1 tabindex="-1" id="tname">${esc(x.city)} ${esc(x.name)}</h1>
 <div class="odds">${[['Make the playoffs', x.playoffs], ['Get the top seed', p.bye], ['Reach the Super Bowl', x.conf_odds], ['Win it all', x.title]].map(([l, v]) => `<div><span class="big">${pct(v)}</span><span>${l}</span></div>`).join('')}</div></div></header>
 ${n && !beaten ? `<section class="in"><h2>${out ? 'What has to change' : D.seasonOver && x.title === 1 ? 'What they needed to win it' : 'Their best path to the title'}</h2><p class="soft">Written ${short(n.date)} with that day's numbers.${n.needs.some(q => q.stat) ? ' Gold lines are current.' : ''}</p><p class="blurb">${esc(n.blurb)}</p><ul class="needs">${n.needs.map(need).join('')}</ul>${swap}${fold(t + '-edge', 'Biggest strength and risk', '', `<div class="two"><div><h4>Strength</h4><p>${esc(n.strength)}</p></div><div><h4>Risk</h4><p>${esc(n.risk)}</p></div></div>`, 3)}</section>` : ''}
@@ -246,6 +245,26 @@ const roundName = g => g.type === 3 ? {1: 'Wild card', 2: 'Division round', 3: '
 const findGame = id => {
   for (const [t, p] of Object.entries(P.teams)) { const g = p.schedule.find(g => g.id === id && g.home); if (g) return {g, home: t, away: g.opp}; }
   return null;
+};
+// The home page: today's pick, and the games on now, today or this week.
+const front = () => {
+  const T = D.teams, S = D.bracket.super, lose = S.pick === S.home ? S.away : S.home, done = S.final;
+  $('updated').textContent = `Updated ${day(D.updated).toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric'})}.`;
+  const box = (href, top, head, text, more) => `<a class="card" href="${href}"><small class="soft">${top}</small><b>${head}</b><span class="soft">${text} <u>${more}</u></span></a>`;
+  const pick = box('#playoffs', done ? 'Super Bowl champion' : 'Title pick', `${logo(S.pick)}${esc(T[S.pick].name)} ${done ? 'beat' : 'over'} the ${esc(T[lose].name)}`, done ? 'The season is over.' : `They win it all ${pct(T[S.pick].title)} of the time.`, 'See the bracket');
+  let games = '';
+  if (P) {
+    const left = allGames().filter(m => !finalOf(m.g)), on = left.filter(m => liveOf(m.g)?.state === 'in' || (kicked(m.g) && Date.now() - new Date(m.g.date) < 4 * HOUR)), wait = left.filter(m => !on.includes(m) && !kicked(m.g));
+    const date = new Date().toDateString(), today = wait.filter(m => !m.g.tbd && new Date(m.g.date).toDateString() === date), week = wait.filter(m => weekKey(m.g) === weekKey(wait[0].g)), list = today.length ? today : week;
+    const count = n => `${n} game${n === 1 ? '' : 's'}`, close = [...list].sort((a, b) => Math.abs(a.g.prob - .5) - Math.abs(b.g.prob - .5))[0];
+    games = on.length ? box('#games', `${dot}Live`, `${count(on.length)} on now`, today.length ? `${today.length} more later today.` : 'Scores update every 20 seconds.', 'See the scores')
+      : list.length ? box('#games', today.length ? new Date().toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric'}) : esc(roundName(list[0].g)), `${count(list.length)} ${today.length ? 'today' : 'to come'}`, list.length > 1 ? `The closest is ${esc(title(close))}.` : `${esc(title(close))}.`, list.length > 1 ? 'See them all' : 'See the pick')
+      : box('#report', 'Report card', 'How the picks did', 'No games are on the schedule right now.', 'See the results');
+    const all = allGames().map(grade).filter(Boolean), n = all.filter(x => !x.tie).length, right = all.filter(x => x.right).length;
+    $('sofar').textContent = n ? `This season it has ${right} of ${n} right since it started saving picks on ${day(Object.values(Q).map(s => s.made).sort()[0]).toLocaleDateString('en-US', {month: 'long', day: 'numeric'})}.` : '';
+  }
+  const html = pick + games;
+  if ($('now').innerHTML !== html) $('now').innerHTML = html;
 };
 // Playoff rounds in the bracket: AFC-WILD, NFC-DIV, AFC-FINAL, SUPER and so on.
 const roundOf = key => {
@@ -423,6 +442,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && P)
 
 // Redraw only what changed, so nothing jumps while someone is reading.
 const refresh = changed => {
+  front();
   const on = allGames().filter(m => liveOf(m.g)?.state === 'in');
   $('live').hidden = !on.length;
   $('tolive').hidden = !on.length;
@@ -433,7 +453,7 @@ const refresh = changed => {
     $('livecards').innerHTML = row(cards.slice(0, 3)) + (rest.length ? fold('live', `${rest.length} more live game${rest.length > 1 ? 's' : ''}`, '', row(rest), 3) : '');
   }
   if (changed) mine();
-  if (changed && shown === 'REPORT') { reportView(); addBack(''); $('team').classList.add('still'); }
+  if (changed && shown === 'REPORT') { reportView(); $('team').classList.add('still'); }
   document.querySelectorAll('[data-live]').forEach(el => {
     const m = findGame(el.dataset.live), box = document.createElement('template');
     box.innerHTML = {card: () => gameCard(m, 0), top: () => tapeTop(m), box: () => liveBox(m), tile: () => tile(el.dataset.team, P.teams[el.dataset.team].schedule.find(g => g.id === m.g.id), 0)}[el.dataset.view]();
@@ -545,9 +565,10 @@ const standingsView = c => {
 };
 
 // Goes back to the team or round this screen was opened from.
-const addBack = from => $('team').insertAdjacentHTML('afterbegin', `<div class="in top"><a class="back" href="${from ? '#' + from.toLowerCase() : '#bracket'}"><span aria-hidden="true">\u2190</span>${from ? esc(find(from).name) : 'Bracket'}</a></div>`);
+const addBack = from => $('team').insertAdjacentHTML('afterbegin', `<div class="in top"><a class="back" href="${link(from)}"><span aria-hidden="true">\u2190</span>${from ? esc(find(from).name) : 'Home'}</a></div>`);
 // What a hash points at: a team, a playoff round, or a game.
 const find = h => {
+  if (h === 'PLAYOFFS' || h === 'BRACKET') return {name: 'Playoffs', still: true}; // #bracket is the old address
   if (h === 'GAMES' || h.startsWith('GAMES-')) return {name: 'Upcoming games', view: () => weekView(h.slice(6))};
   if (isTable(h)) return {name: tableName(h), view: () => standingsView(h)};
   if (h === 'REPORT') return {name: 'Report card', view: reportView};
@@ -560,34 +581,42 @@ const find = h => {
   return D.teams[h] && P.teams[h] ? {team: h, name: D.teams[h].name, view: () => teamView(h)} : null;
 };
 
-const scrolls = {}, depth = k => !k ? 0 : isTable(k) ? .5 : !find(k)?.game ? 1 : 2;
+// Which menu item a screen belongs to.
+const menuOf = k => /^(PLAYOFF|BRACKET)/.test(k) ? '#playoffs' : /^GAME/.test(k) ? '#games' : isTable(k) ? '#standings' : k === 'REPORT' ? '#report' : '';
+const inMenu = k => isTable(k) || k === 'REPORT' || /^GAMES/.test(k);
+// The home page and Playoffs stay in the page. Every other screen is drawn into #team.
+const stage = k => $(!k ? 'front' : find(k)?.still ? 'home' : 'team');
+const place = t => { ['front', 'home', 'team'].forEach(i => { $(i).hidden = $(i) !== stage(t); }); $('menu').querySelectorAll('a').forEach(a => { const on = a.getAttribute('href') === menuOf(t); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); }); };
+const scrolls = {}, openers = {}, met = new Set(), depth = k => !k ? 0 : find(k)?.still ? .25 : inMenu(k) ? .5 : !find(k)?.game ? 1 : 2;
+const meet = el => { if (el === $('team') || !met.has(el)) reveal(el); met.add(el); }; // the two kept screens animate in once
 let via = '', table = ''; // where a game, and a team, were opened from
 const show = async () => {
-  const h = location.hash.slice(1).toUpperCase(), ready = D && P;
-  const at = ready && h ? find(h) : null, match = at?.game, t = at ? h : '';
-  if (t === shown) { if (!t && $('home').hidden) { $('home').hidden = false; $('team').hidden = true; reveal($('home')); } return; }
+  const h = location.hash.slice(1).toUpperCase();
+  const at = D && h && (P || /^(PLAYOFFS|BRACKET)$/.test(h)) ? find(h) : null, match = at?.game, t = at ? h : '';
+  if (t === shown) { if (stage(t).hidden) place(t); if (!t) meet($('front')); return; }
   const was = shown;
   scrolls[was] = scrollY;
-  if (!was) opener = document.activeElement?.closest('#home a, #home select');
+  openers[was] = document.activeElement?.closest('#front a, #home a, #home select');
   shown = t;
   if (match?.g.score) { G = await (G || get('games.json').catch(e => console.error(e))); if (t !== shown) return; }
   if (!match) via = t; else if (at.round) via = at.round;
   if (at?.team) table = isTable(was) ? was : find(was)?.game ? table : '';
-  const from = document.querySelector('[data-go="1"]'), up = depth(t) < depth(was);
+  const from = document.querySelector('[data-go="1"]'), up = depth(t) < depth(was), kept = !t || at.still;
   const swap = () => {
     if (from) from.style.viewTransitionName = '';
     if (t !== shown) return; // the viewer has already moved on
     $('team').classList.remove('still');
-    if (match) gameView(match); else if (t) at.view();
-    if (t && !at.team) addBack(match ? via : '');
-    else if (t && table) { const b = $('team').querySelector('.back'); b.href = link(table); b.lastChild.data = tableName(table); }
+    if (match) gameView(match); else if (!kept) at.view();
+    if (!kept && !at.team && !inMenu(t)) addBack(match ? via : 'PLAYOFFS');
+    else if (at?.team && table) { const b = $('team').querySelector('.back'); b.href = link(table); b.lastChild.data = tableName(table); }
     $('team').dataset.t = t;
-    $('team').hidden = !t; $('home').hidden = Boolean(t);
+    place(t);
     document.title = (match ? title(match) + ', ' : t ? at.name + ', ' : '') + (t ? 'Fourth & February' : 'Fourth & February: a daily Super Bowl prediction');
     scrollTo(0, up ? scrolls[t] || 0 : 0);
-    if (t) { if ($('hero')) $('hero').style.viewTransitionName = from ? 'team' : ''; $('tname')?.focus({preventScroll: true}); }
+    if (!kept) { if ($('hero')) $('hero').style.viewTransitionName = from ? 'team' : ''; $('tname')?.focus({preventScroll: true}); }
     if (from) delete from.dataset.go;
-    if (t) reveal($('team')); else opener?.focus({preventScroll: true});
+    if (kept) (up && openers[t]?.isConnected ? openers[t] : $(t ? 'pick' : 'fronthead')).focus({preventScroll: true});
+    meet(stage(t));
   };
   if (!document.startViewTransition || calm.matches) return swap();
   if (from) from.style.viewTransitionName = 'team';
@@ -631,7 +660,6 @@ const wire = () => {
   $('cup').addEventListener('click', play);
   $('tolive').addEventListener('click', () => { $('live').scrollIntoView({behavior: calm.matches ? 'auto' : 'smooth'}); $('livehead').focus({preventScroll: true}); });
   $('cup').addEventListener('pointerenter', e => e.pointerType === 'mouse' && play(e));
-  reveal($('home'));
   addEventListener('hashchange', show);
 };
 
@@ -659,15 +687,16 @@ document.addEventListener('visibilitychange', renew);
 setInterval(renew, HOUR);
 $('fresh').addEventListener('click', () => location.reload());
 
-if (location.hash.length > 1) { $('home').hidden = true; $('team').hidden = false; $('team').innerHTML = '<p class="in soft" style="padding-top:28px">Loading</p>'; }
+if (location.hash.length > 1) { $('front').hidden = true; $('team').hidden = false; $('team').innerHTML = '<p class="in soft" style="padding-top:28px">Loading</p>'; }
 const saved = get('predictions.json').catch(e => console.error(e)), pages = get('teams.json');
 pages.catch(() => {}); // reported below
 if (/^#game-/i.test(location.hash)) G = get('games.json').catch(e => console.error(e));
 get('data.json').then(async d => {
-  D = d; $('rest').hidden = false; home(); mine(); wire();
+  D = d; $('rest').hidden = false; home(); mine(); front(); wire();
   try { P = await pages; mine(); } catch (e) { console.error(e); $('bnote').textContent = 'Team screens could not load. Try reloading the page.'; }
   Q = await saved;
+  if (P) front();
   show();
   if (P) poll();
-}).catch(e => { console.error(e); if (!D) $('home').hidden = !($('team').hidden = true), $('date').textContent = "Today's prediction couldn't load. Try reloading the page."; });
+}).catch(e => { console.error(e); if (!D) $('front').hidden = !($('team').hidden = true), $('updated').textContent = "Today's prediction couldn't load. Try reloading the page."; });
 }
