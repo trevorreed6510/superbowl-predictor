@@ -160,6 +160,10 @@ const BACKS = {RCB: [['Cornerback', COL[0], 1]], LCB: [['Cornerback', COL[6], 1]
 const DEF43 = {...BACKS, RDE: [['Defensive end', 28.25, 2]], RDT: [['Defensive tackle', 42.75, 2]], LDT: [['Defensive tackle', 57.25, 2]], LDE: [['Defensive end', 71.75, 2]], WLB: [['Outside linebacker', 28.25, 1]], MLB: [['Middle linebacker', COL[3], 1]], SLB: [['Outside linebacker', 71.75, 1]]};
 const DEF34 = {...BACKS, WLB: [['Outside linebacker', COL[1], 2]], RDE: [['Defensive end', COL[2], 2]], NT: [['Nose tackle', COL[3], 2]], LDE: [['Defensive end', COL[4], 2]], SLB: [['Outside linebacker', COL[5], 2]], RILB: [['Inside linebacker', COL[2], 1]], LILB: [['Inside linebacker', COL[4], 1]]};
 const SHORT = {RCB: 'CB', LCB: 'CB', FS: 'S', SS: 'S', RDE: 'DE', LDE: 'DE', RDT: 'DT', LDT: 'DT', WLB: 'LB', MLB: 'LB', SLB: 'LB', RILB: 'LB', LILB: 'LB'};
+// Position groups: color variable, name in the key, positions. The first four are offense.
+const GROUPS = [['qb', 'Quarterback', 'QB'], ['backs', 'Running back', 'RB'], ['wide', 'Receivers and tight end', 'WR TE'], ['ink', 'Offensive line', 'LT LG C RG RT'], ['ink', 'Defensive line', 'DE DT NT'], ['backs', 'Linebackers', 'LB'], ['wide', 'Corners and safeties', 'CB S']];
+const groupColor = pos => GROUPS.find(g => g[2].split(' ').includes(SHORT[pos] || pos))[0];
+const groupKey = GROUPS.map(([color, name], i) => `<span><b style="color:var(--${color})">${i < 4 ? 'O' : 'X'}</b> ${name}</span>`).join('');
 const formation = (rows, spots) => {
   const used = {}, extra = [], mark = spots === OFF ? 'O' : 'X';
   const men = rows.map((r, i) => {
@@ -168,7 +172,7 @@ const formation = (rows, spots) => {
     if (r.next) extra.push(`In for ${r.name}: ${r.next}`);
     const cut = r.name.indexOf(' '), first = r.name.slice(0, cut), last = r.name.slice(cut + 1).replace(/ (Jr\.|Sr\.|I{2,3}|IV|V)$/, '');
     const full = `${r.name}, ${s[0].toLowerCase()}${r.status ? ', ' + r.status.toLowerCase() : ''}`;
-    return `<div class="man${r.status ? ' hurt' : ''}" style="left:${s[1]}%;top:${s[2] * 114}px;--i:${i}" title="${esc(full)}"><b aria-hidden="true">${mark}</b><span${last.length > 13 ? ' class="long"' : ""} aria-label="${esc(full)}">${esc(first)}<br>${esc(last)}<small>${SHORT[r.pos] || r.pos}</small></span></div>`;
+    return `<div class="man${r.status ? ' hurt' : ''}" style="left:${s[1]}%;top:${s[2] * 114}px;--i:${i};--group:var(--${groupColor(r.pos)})" title="${esc(full)}"><b aria-hidden="true">${mark}</b><span${last.length > 13 ? ' class="long"' : ""} aria-label="${esc(full)}">${esc(first)}<br>${esc(last)}<small>${SHORT[r.pos] || r.pos}</small></span></div>`;
   }).join('');
   return `<div class="field ${mark === 'O' ? 'off' : 'def'}">${men}</div><p class="soft extra">${extra.map(e => esc(e)).join('<br>')}</p>`;
 };
@@ -227,7 +231,7 @@ const teamView = t => {
 ${n && !beaten ? `<section class="in"><h2>${out ? 'What has to change' : D.seasonOver && x.title === 1 ? 'What they needed to win it' : 'Their best path to the title'}</h2><p class="soft">Written ${short(n.date)} with that day's numbers.${n.needs.some(q => q.stat) ? ' Gold lines are current.' : ''}</p><p class="blurb">${esc(n.blurb)}</p><ul class="needs">${n.needs.map(need).join('')}</ul>${swap}${fold(t + '-edge', 'Biggest strength and risk', '', `<div class="two"><div><h4>Strength</h4><p>${esc(n.strength)}</p></div><div><h4>Risk</h4><p>${esc(n.risk)}</p></div></div>`, 3)}</section>` : ''}
 ${swing || fan.length ? `<section class="in"><h2>This week</h2>${swing}<div class="two">${fan.map(b => `<div>${fold(t + '-' + b.key, b.label, b.note, b.body, 3)}</div>`).join('')}</div></section>` : ''}
 <section class="in">${fold(t + '-stats', 'Stats', `${nth(p.stats.ppg[1])} in scoring, ${nth(p.stats.papg[1])} in points allowed`, `<p class="soft">Bars show league rank. Gold is top eight.</p><div class="two"><div><h3>Basics</h3>${P.basic.map(stat).join('')}<h3>Team leaders</h3>${p.leaders.map(l => `<div class="row pair"><span>${esc(l.name)}<small>${esc(l.cat)}${l.gone ? ', no longer on the team' : ''}</small></span><b>${esc(l.line)}</b></div>`).join('')}</div><div><h3>Advanced</h3>${P.advanced.map(stat).join('')}</div></div>`)}</section>
-<section class="in"><h2>Lineup</h2><p class="key"><span><b class="o">O</b> Offense</span><span><b class="x">X</b> Defense</span><span><b class="y">Name</b> Yellow = injured</span></p><div class="sides"><div><h3>Offense</h3>${o}</div><div><h3>Defense</h3>${d}</div></div>
+<section class="in"><h2>Lineup</h2><p class="key">${groupKey}<span><b class="y">Name</b> Yellow = injured</span></p><div class="sides"><div><h3>Offense</h3>${o}</div><div><h3>Defense</h3>${d}</div></div>
 ${hurt.length ? fold(t + '-hurt', 'Who is hurt', hurt.length + (hurt.length > 1 ? ' players' : ' player'), `<div class="two">${hurt.map(i => `<div class="row pair"><span>${esc(i.name)}<small>${esc(i.pos)}${i.what ? ', ' + esc(i.what.toLowerCase()) : ''}</small></span><b>${esc(i.status)}</b></div>`).join('')}</div>`, 3) : ''}</section>
 <section class="in">${fold(t + '-season', 'Season', `${x.record}, every game`, `<p class="soft">Open a game for its recap or preview.</p><div class="games">${games}</div>`)}</section>
 <section class="in soft src"><p>Stats updated ${short(P.updated)}.</p>${n && !beaten ? fold(t + '-src', 'Write-up sources', String(n.sources.length), n.sources.filter(s => /^https:\/\//.test(s.url)).map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join(''), 3) : ''}</section>`;

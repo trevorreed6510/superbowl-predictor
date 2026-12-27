@@ -1,8 +1,11 @@
 :root{color-scheme:dark;--bg:#0c0c0e;--line:#2e2e34;--dim:#232328;--ink:#f6f4ee;--soft:#b3b0a7;--gold:#f7b718;--mark:#f7b718;--card:#19191d;--card2:#26262c;--edge:#55555e;--mute:#85837c;--red:#ff6b62;--blue:#7ba6ff;--yellow:#ffd05e;--ease:cubic-bezier(.2,.8,.2,1);
---c0:#f7b718;--c1:#f6f4ee;--c2:#5ea3ff;--c3:#ff7a66;--c4:#35c2a5;--c5:#b78bff;--c6:#ff8fc7;--c7:#a6d854}
+--c0:#f7b718;--c1:#f6f4ee;--c2:#5ea3ff;--c3:#ff7a66;--c4:#35c2a5;--c5:#b78bff;--c6:#ff8fc7;--c7:#a6d854;
+/* Position groups in the lineup, shared by offense and defense. Both lines use --ink. Yellow is kept for injuries. */
+--qb:#ff4d45;--backs:#4cc25a;--wide:#4a90ff}
 /* Light mode. --gold is for words and thin lines, --mark for solid gold, so both stay readable. */
 .light{color-scheme:light;--bg:#faf9f5;--line:#dcd9cf;--dim:#e6e3da;--ink:#17171a;--soft:#5b5850;--gold:#7d5500;--mark:#eba900;--card:#efede6;--card2:#e4e1d7;--edge:#8f8b80;--mute:#96938a;--red:#c4261d;--blue:#1f56c4;--yellow:#7d5500;
---c0:#946400;--c1:#17171a;--c2:#1f62c9;--c3:#c43d28;--c4:#0b7f6a;--c5:#7443d1;--c6:#c02f7f;--c7:#4f7a10}
+--c0:#946400;--c1:#17171a;--c2:#1f62c9;--c3:#c43d28;--c4:#0b7f6a;--c5:#7443d1;--c6:#c02f7f;--c7:#4f7a10;
+--qb:#c4261d;--backs:#1f7a2e;--wide:#1f56c4}
 /* On a team's color, words stay light in both modes. */
 .tile,.hero,.match a,.club,.fan{--ink:#f6f4ee;--soft:#d8d6cf;--gold:#f7b718}
 *{box-sizing:border-box;min-width:0}
@@ -100,11 +103,11 @@ td a{font-weight:600;text-decoration:none;display:block}td small{color:var(--sof
 .row small{color:var(--soft);font-size:13px;display:block;line-height:1.3}.row>:nth-child(3){text-align:right}
 .pair{grid-template-columns:minmax(0,1fr) auto}
 .track{grid-column:1/-1;height:4px;background:var(--dim)}.track i{display:block;height:100%;background:var(--mute);transform-origin:left}.good .track i{background:var(--mark)}
-.key{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:4px}.key b{margin-right:4px}.key .o{color:var(--red)}.key .x{color:var(--blue)}.key .y{color:var(--yellow)}
+.key{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:4px}.key b{margin-right:4px}.key .y{color:var(--yellow)}
 .sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 44px;margin-bottom:10px}
 .field{position:relative;height:346px;container-type:inline-size;border:solid var(--line);border-width:1px 0}
 .man{position:absolute;width:0;height:0;margin-top:18px;transition:transform .25s var(--ease)}
-.man>b{position:absolute;transform:translateX(-50%);font:700 22px/1 Arial,Helvetica,sans-serif;color:var(--red)}.def b{color:var(--blue)}
+.man>b{position:absolute;transform:translateX(-50%);font:700 22px/1 Arial,Helvetica,sans-serif;color:var(--group)}
 .man>span{position:absolute;top:25px;transform:translateX(-50%);text-align:center;white-space:nowrap;font:600 clamp(13px,3.5cqw,17px)/1.15 "Saira Extra Condensed","Arial Narrow",Arial,sans-serif}
 .man small{display:block;font-size:13px;color:var(--soft)}
 .man .long{letter-spacing:-.4px}
