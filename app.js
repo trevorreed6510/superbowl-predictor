@@ -469,7 +469,7 @@ const tapeTop = ({g, home, away}) => {
 };
 const tile = (t, g, i) => {
   const L = liveOf(g), home = g.home, s = L && (home ? L.score : [L.score[1], L.score[0]]), done = g.score || (L?.state === 'post' && s);
-  return `<a href="#game-${esc(g.id)}" ${mark(g, 'tile')} data-team="${esc(t)}" class="${done && done[0] > done[1] ? 'w' : ''}" style="--i:${i / 3}"><span class="soft">${g.type === 3 ? 'Playoffs' : 'Week ' + g.week}</span><b>${logo(g.opp)}${g.where} ${esc(g.opp)}</b>${done ? `${done[0] > done[1] ? 'Won' : done[0] < done[1] ? 'Lost' : 'Tied'} ${done.join('\u2013')}` : L ? `${dot}<span data-k>${s.join('\u2013')}</span>` : `${chance(g.prob)} to win`}</a>`;
+  return `<a href="#game-${esc(g.id)}" ${mark(g, 'tile')} data-team="${esc(t)}" class="${done ? done[0] > done[1] ? 'w' : done[0] < done[1] ? 'l' : 't' : ''}" style="--i:${i / 3}"><span class="soft">${g.type === 3 ? 'Playoffs' : 'Week ' + g.week}</span><b>${logo(g.opp)}${g.where} ${esc(g.opp)}</b>${done ? `${done[0] > done[1] ? '<span class="res" role="img" aria-label="Won">W</span>' : done[0] < done[1] ? '<span class="res" role="img" aria-label="Lost">L</span>' : '<span class="res" role="img" aria-label="Tied">T</span>'} ${done.join('\u2013')}` : L ? `${dot}<span data-k>${s.join('\u2013')}</span>` : `${chance(g.prob)} to win`}</a>`;
 };
 
 // How a saved prediction did. Ties count as neither right nor wrong. Scores are [home, away].

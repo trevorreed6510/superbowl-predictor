@@ -27,7 +27,7 @@ section{padding-block:26px}section+section{border-top:1px solid var(--line)}
 #stale{background:#7a1420;color:#fff;padding:10px 0;margin-top:12px}
 
 /* Team logos, all in one picture. --x and --y pick the team, --logo sets the size. */
-.logo{flex:none;display:inline-block;width:var(--logo,28px);height:var(--logo,28px);vertical-align:middle;background:url(logos.webp) calc(var(--x)*100%/7) calc(var(--y)*100%/3)/800% 400% no-repeat}
+.logo{flex:none;display:inline-block;width:var(--logo,28px);height:var(--logo,28px);vertical-align:middle;background:url(logos.webp?v=23722879) calc(var(--x)*100%/7) calc(var(--y)*100%/3)/800% 400% no-repeat}
 
 /* bracket */
 .bracket{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.5fr) repeat(3,minmax(0,1fr));gap:0 clamp(6px,1.4vw,16px);margin-top:22px}
@@ -104,7 +104,8 @@ td a{font-weight:600;text-decoration:none;display:block}td small{color:var(--sof
 .man:hover{transform:scale(1.12);z-index:1}
 .extra{margin-top:10px;font-size:14px}.extra:empty{display:none}
 .games{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;margin-top:8px}
-.games a{color:inherit;text-decoration:none;transition:transform .2s var(--ease),background .2s;background:var(--card);padding:8px;font-size:14px;line-height:1.3;border-top:3px solid var(--edge)}.games a:hover{transform:translateY(-3px);background:var(--card2)}.games .w{border-color:var(--gold)}.games b{display:block}
+.games a{color:inherit;text-decoration:none;transition:transform .2s var(--ease),background .2s;background:var(--card);padding:8px;font-size:14px;line-height:1.3;border-top:3px solid var(--edge)}.games a:hover{transform:translateY(-3px);background:var(--card2)}.games .w{--res:#1a7f37;border-color:var(--res)}.games .l{--res:#c62828;border-color:var(--res)}
+.res{display:inline-grid;place-items:center;width:24px;height:24px;margin-right:5px;border-radius:4px;background:var(--res,#5f6068);color:#fff;font-weight:700;line-height:1}.games b{display:block}
 .src a{display:inline-block;padding-block:6px;margin-right:16px;text-underline-offset:3px}
 
 /* logos on the big screens */
