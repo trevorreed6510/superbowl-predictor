@@ -162,6 +162,13 @@ td a{font-weight:600;text-decoration:none;display:block}td small{color:var(--sof
 .line2 i{display:grid;place-items:center;--logo:30px;padding:3px 0;border-radius:4px;background:linear-gradient(rgb(255 255 255/.1),transparent) var(--team);box-shadow:inset 0 0 0 1px rgb(255 255 255/.16)}
 .line2 b{font-size:19px}.line2 small{color:var(--soft);font-size:14px}.line2 strong{font:800 30px/1 "Saira Extra Condensed","Arial Narrow",Impact,sans-serif;text-align:right}.line2.won i{outline:3px solid var(--mark)}.line2.won strong{color:var(--gold)}
 
+/* the report card's grade, green down to red in both modes */
+#team>header.in:first-child{padding-top:26px}
+.graded{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.grade{display:inline-grid;place-items:center;flex:none;width:58px;height:58px;border-radius:8px;background:var(--g);color:#17130a;font:800 44px/1 "Saira Extra Condensed","Arial Narrow",Impact,sans-serif}
+.gA{--g:#3fb950}.gB{--g:#a5c93d}.gC{--g:#f2c12e}.gD{--g:#f08a3c}.gF{--g:#f0564a}
+.scale{list-style:none;padding:0;margin:4px 0 14px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:560px;text-align:center}.scale .grade{width:100%;height:40px;font-size:28px}.scale small{display:block;margin-top:8px;color:var(--soft);font-size:14px;line-height:1.2}.scale .mine .grade{outline:3px solid var(--ink);outline-offset:2px}.scale .mine small{color:var(--ink);font-weight:600}
+
 /* sections that start closed */
 .fold{border-top:1px solid var(--line);margin-top:14px}section>.fold:only-child{border:0;margin-block:-12px}
 .fold>summary{display:flex;align-items:center;gap:4px 14px;min-height:48px;cursor:pointer;list-style:none;transition:color .2s}.fold>summary::-webkit-details-marker{display:none}

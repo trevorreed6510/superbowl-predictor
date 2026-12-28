@@ -497,10 +497,11 @@ const tile = (t, g, i) => {
 };
 
 // How a saved prediction did. Ties count as neither right nor wrong. Scores are [home, away].
+// Points: 100 for sure and right, 75 for a coin flip, 0 for sure and wrong. Same sum as points() in predictor/baselines.py.
 const grade = ({g}) => {
   const s = Q?.[g.id], end = finalOf(g); if (!s || !end) return null;
   const [h, a] = end, fav = Math.max(s.prob, 1 - s.prob);
-  return {s, fav, tie: h === a, right: h !== a && (h > a) === (s.prob >= .5), miss: (Math.abs(s.pred[0] - h) + Math.abs(s.pred[1] - a)) / 2};
+  return {s, fav, tie: h === a, right: h !== a && (h > a) === (s.prob >= .5), points: 100 * (1 - ((h > a) - s.prob) ** 2), miss: (Math.abs(s.pred[0] - h) + Math.abs(s.pred[1] - a)) / 2};
 };
 
 const gameCard = (m, i) => {
@@ -526,20 +527,25 @@ const weekView = key => {
 };
 const dayOf = ({g}) => g.tbd ? 'Day and time not set' : new Date(g.date).toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric'});
 
+// The report card's letter, from average points a pick. A coin flipper gets 75, and betting lines averaged 79.2 on past seasons.
+const GRADES = [['A', 81, '81 or more'], ['B', 79, '79 to 80.9'], ['C', 77, '77 to 78.9'], ['D', 75, '75 to 76.9'], ['F', -Infinity, 'Under 75']];
+const letterOf = pts => GRADES.find(([, from]) => pts >= from)[0];
+
 const reportView = () => {
   const T = D.teams, done = allGames().map(m => ({...m, r: grade(m)})).filter(m => m.r).reverse(), rec = ms => { const n = ms.filter(m => m.r.right).length, t = ms.filter(m => m.r.tie).length; return `${n}\u2013${ms.length - n - t}${t ? '\u2013' + t : ''}`; };
   const avg = (ms, f) => ms.reduce((s, m) => s + f(m), 0) / ms.length, told = 'Every pick is saved before kickoff and never changed after.', past = 'In testing on past seasons, the model picked about two out of three winners and missed scores by about 7 points a team.';
-  const head = p => `<header class="in"><h1 tabindex="-1" id="tname">Model report card</h1><p class="soft">${p}</p></header>`;
+  const judged = done.filter(m => !m.r.tie), pts = judged.length ? Math.round(avg(judged, m => m.r.points) * 10) / 10 : null, letter = pts === null ? '' : letterOf(pts);
+  const head = p => `<header class="in"><div class="graded"><h1 tabindex="-1" id="tname">Model report card</h1>${letter && `<span class="grade g${letter}" role="img" aria-label="Grade: ${letter}">${letter}</span>`}</div><p class="soft">${p}</p></header>`;
   if (!done.length) {
     const wait = allGames().filter(m => !finalOf(m.g) && Q?.[m.g.id]), first = wait[0] && dayOf(wait[0]), next = wait.filter(m => dayOf(m) === first);
     $('team').innerHTML = head(`${told} ${past}`) + `<section class="in"><h2>No results yet</h2><p>${next.length ? 'Grades appear once these games end.' : Q ? 'Grades appear once each game ends.' : 'The saved picks couldn\'t load. Try reloading the page.'}</p><div class="cards">${next.map(gameCard).join('')}</div></section>`;
     return;
   }
-  const judged = done.filter(m => !m.r.tie), hit = judged.length ? judged.filter(m => m.r.right).length / judged.length : 0, best = [...done].sort((a, b) => a.r.miss - b.r.miss)[0], shock = done.filter(m => !m.r.right && !m.r.tie).sort((a, b) => b.r.fav - a.r.fav)[0];
+  const hit = judged.length ? judged.filter(m => m.r.right).length / judged.length : 0, best = [...done].sort((a, b) => a.r.miss - b.r.miss)[0], shock = done.filter(m => !m.r.right && !m.r.tie).sort((a, b) => b.r.fav - a.r.fav)[0];
   const weeks = [...new Set(done.map(m => weekKey(m.g)))].map(k => done.filter(m => weekKey(m.g) === k));
   const end = m => finalOf(m.g), loser = m => m.r.s.prob >= .5 ? m.home : m.away, final = m => `${T[m.away].name} ${end(m)[1]}, ${T[m.home].name} ${end(m)[0]}`;
   $('team').innerHTML = head(`${told}${done.length < 30 ? ` With only ${done.length} game${done.length > 1 ? 's' : ''} so far, this can swing a lot.` : ''}`)
-    + `<section class="in"><div class="odds">${[[rec(done), 'Picks, right and wrong'], [judged.length ? pct(hit) : 'n/a', 'Winners picked'], [avg(done, m => m.r.miss).toFixed(1), 'Points off per team'], [done.length, `Game${done.length > 1 ? 's' : ''} graded`]].map(([v, l]) => `<div><span class="big">${v}</span><span>${l}</span></div>`).join('')}</div><p class="soft note">${past}</p></section>
+    + `<section class="in"><div class="odds">${[[rec(done), 'Picks, right and wrong'], [judged.length ? pct(hit) : 'n/a', 'Winners picked'], [avg(done, m => m.r.miss).toFixed(1), 'Points off per team'], [done.length, `Game${done.length > 1 ? 's' : ''} graded`]].map(([v, l]) => `<div><span class="big">${v}</span><span>${l}</span></div>`).join('')}</div><p class="soft note">${past}</p>${letter && fold('grade', 'How the grade works', `${pts.toFixed(1)} points a pick`, `<ul class="scale">${GRADES.map(([l, , range]) => `<li${l === letter ? ' class="mine" aria-current="true"' : ''}><span class="grade g${l}">${l}</span><small>${range}</small></li>`).join('')}</ul><p class="soft">Each pick earns up to 100 points for being right and for how sure it was. A 70% pick earns 91 if it wins and 51 if it loses. Guessing 50% every time earns 75, so anything lower is an F. Betting lines averaged 79 on past seasons, which is a B. The grade changes as each game ends. Ties don't count.</p>`, 3)}</section>
 ${done.length < 5 ? '' : `<section class="in"><h2>Best and worst</h2><div class="two"><div><h3>Closest score</h3><p>${esc(final(best))}. The model said ${best.r.s.pred[1]}\u2013${best.r.s.pred[0]}. <a href="#game-${esc(best.g.id)}">See the recap</a></p></div><div><h3>Biggest upset</h3><p>${shock ? `${esc(final(shock))}. The model gave the ${esc(T[loser(shock)].name)} ${an(shock.r.fav)} chance. <a href="#game-${esc(shock.g.id)}">See the recap</a>` : 'None yet. Every pick has been right.'}</p></div></div></section>`}`
     + weeks.map(ms => `<section class="in"><h2>${esc(roundName(ms[0].g))}</h2><p class="soft">${rec(ms)}, off by ${avg(ms, m => m.r.miss).toFixed(1)} points a team.</p><div class="cards">${ms.map(gameCard).join('')}</div></section>`).join('');
 };
