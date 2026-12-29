@@ -21,6 +21,11 @@
    "title": 0.1844,
    "week": 0.0206,
    "day": -0.0003,
+   "place": 2,
+   "moved": [
+    0,
+    0
+   ],
    "root": {
     "goal": "bye",
     "week": 17,
@@ -87,6 +92,11 @@
    "title": 0.1252,
    "week": 0.0046,
    "day": -0.0027,
+   "place": 5,
+   "moved": [
+    0,
+    0
+   ],
    "root": {
     "goal": "bye",
     "week": 17,
@@ -153,6 +163,11 @@
    "title": 0.0334,
    "week": -0.0141,
    "day": -0.0004,
+   "place": 6,
+   "moved": [
+    0,
+    0
+   ],
    "root": null,
    "why": {
     "goal": "title",
@@ -200,6 +215,11 @@
    "title": 0.0,
    "week": 0.0,
    "day": 0.0,
+   "place": 21,
+   "moved": [
+    0,
+    0
+   ],
    "root": null,
    "why": null
   },
@@ -217,6 +237,11 @@
    "title": 0.0,
    "week": 0.0,
    "day": 0.0,
+   "place": 22,
+   "moved": [
+    0,
+    0
+   ],
    "root": null,
    "why": null
   },
@@ -234,6 +259,11 @@
    "title": 0.0,
    "week": 0.0,
    "day": 0.0,
+   "place": 19,
+   "moved": [
+    0,
+    0
+   ],
    "root": null,
    "why": null
   },
@@ -251,6 +281,11 @@
    "title": 0.0,
    "week": 0.0,
    "day": 0.0,
+   "place": 23,
+   "moved": [
+    0,
+    0
+   ],
    "root": null,
    "why": null
   },
@@ -268,6 +303,11 @@
    "title": 0.0,
    "week": 0.0,
    "day": 0.0,
+   "place": 26,
+   "moved": [
+    0,
+    0
+   ],
    "root": null,
    "why": null
   },
@@ -285,6 +325,11 @@
    "title": 0.0,
    "week": 0.0,
    "day": 0.0,
+   "place": 31,
+   "moved": [
+    0,
+    0
+   ],
    "root": null,
    "why": null
   },
@@ -302,6 +347,11 @@
    "title": 0.0,
    "week": 0.0,
    "day": 0.0,
+   "place": 30,
+   "moved": [
+    0,
+    0
+   ],
    "root": null,
    "why": null
   },
@@ -319,6 +369,11 @@
    "title": 0.0,
    "week": 0.0,
    "day": 0.0,
+   "place": 32,
+   "moved": [
+    0,
+    0
+   ],
    "root": null,
    "why": null
   },
@@ -336,6 +391,11 @@
    "title": 0.0431,
    "week": 0.0105,
    "day": 0.0002,
+   "place": 9,
+   "moved": [
+    0,
+    0
+   ],
    "root": null,
    "why": {
     "goal": "playoffs",
@@ -383,6 +443,11 @@
    "title": 0.067,
    "week": 0.01,
    "day": 0.0003,
+   "place": 8,
+   "moved": [
+    0,
+    0
+   ],
    "root": null,
    "why": {
     "goal": "playoffs",
@@ -430,6 +495,11 @@
    "title": 0.0072,
    "week": -0.0022,
    "day": 0.0006,
+   "place": 12,
+   "moved": [
+    1,
+    0
+   ],
    "root": {
     "goal": "playoffs",
     "week": 17,
@@ -503,6 +573,11 @@
    "title": 0.0321,
    "week": -0.0102,
    "day": 0.005,
+   "place": 17,
+   "moved": [
+    0,
+    0
+   ],
    "root": {
     "goal": "playoffs",
     "week": 17,
@@ -576,6 +651,11 @@
    "title": 0.0027,
    "week": -0.0016,
    "day": -0.0002,
+   "place": 16,
+   "moved": [
+    0,
+    0
+   ],
    "root": {
     "goal": "playoffs",
     "week": 17,
@@ -656,6 +736,11 @@
    "title": 0.1861,
    "week": -0.0233,
    "day": -0.0013,
+   "place": 1,
+   "moved": [
+    0,
+    0
+   ],
    "root": {
     "goal": "bye",
     "week": 17,
@@ -715,6 +800,11 @@
    "title": 0.0314,
    "week": 0.0078,
    "day": 0.0007,
+   "place": 11,
+   "moved": [
+    1,
+    1
+   ],
    "root": null,
    "why": {
     "goal": "title",
@@ -762,6 +852,11 @@
    "title": 0.1066,
    "week": 0.0026,
    "day": -0.0019,
+   "place": 3,
+   "moved": [
+    0,
+    0
+   ],
    "root": {
     "goal": "bye",
     "week": 17,
@@ -828,6 +923,11 @@
    "title": 0.0567,
    "week": 0.0033,
    "day": 0.0026,
+   "place": 4,
+   "moved": [
+    0,
+    0
+   ],
    "root": {
     "goal": "bye",
     "week": 17,
@@ -894,6 +994,11 @@
    "title": 0.0,
    "week": 0.0,
    "day": 0.0,
+   "place": 20,
+   "moved": [
+    0,
+    0
+   ],
    "root": null,
    "why": null
   },
@@ -911,6 +1016,11 @@
    "title": 0.0,
    "week": 0.0,
    "day": 0.0,
+   "place": 25,
+   "moved": [
+    0,
+    0
+   ],
    "root": null,
    "why": null
   },
@@ -928,6 +1038,11 @@
    "title": 0.0,
    "week": 0.0,
    "day": 0.0,
+   "place": 24,
+   "moved": [
+    0,
+    0
+   ],
    "root": null,
    "why": null
   },
@@ -945,6 +1060,11 @@
    "title": 0.0,
    "week": 0.0,
    "day": 0.0,
+   "place": 27,
+   "moved": [
+    0,
+    0
+   ],
    "root": null,
    "why": null
   },
@@ -962,6 +1082,11 @@
    "title": 0.0,
    "week": 0.0,
    "day": 0.0,
+   "place": 29,
+   "moved": [
+    0,
+    0
+   ],
    "root": null,
    "why": null
   },
@@ -979,6 +1104,11 @@
    "title": 0.0,
    "week": 0.0,
    "day": 0.0,
+   "place": 28,
+   "moved": [
+    0,
+    0
+   ],
    "root": null,
    "why": null
   },
@@ -996,6 +1126,11 @@
    "title": 0.0483,
    "week": -0.0161,
    "day": -0.001,
+   "place": 10,
+   "moved": [
+    0,
+    0
+   ],
    "root": {
     "goal": "playoffs",
     "week": 17,
@@ -1069,6 +1204,11 @@
    "title": 0.0644,
    "week": 0.0149,
    "day": -0.0019,
+   "place": 7,
+   "moved": [
+    0,
+    0
+   ],
    "root": {
     "goal": "playoffs",
     "week": 17,
@@ -1135,6 +1275,11 @@
    "title": 0.0073,
    "week": -0.0015,
    "day": -0.0004,
+   "place": 13,
+   "moved": [
+    -2,
+    -1
+   ],
    "root": {
     "goal": "playoffs",
     "week": 17,
@@ -1201,6 +1346,11 @@
    "title": 0.0007,
    "week": -0.0045,
    "day": 0.0001,
+   "place": 14,
+   "moved": [
+    0,
+    0
+   ],
    "root": {
     "goal": "playoffs",
     "week": 17,
@@ -1274,6 +1424,11 @@
    "title": 0.0011,
    "week": -0.0026,
    "day": -0.0001,
+   "place": 15,
+   "moved": [
+    0,
+    0
+   ],
    "root": {
     "goal": "playoffs",
     "week": 17,
@@ -1340,6 +1495,11 @@
    "title": 0.0024,
    "week": 0.0016,
    "day": 0.0006,
+   "place": 18,
+   "moved": [
+    0,
+    0
+   ],
    "root": {
     "goal": "playoffs",
     "week": 17,
