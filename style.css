@@ -162,6 +162,13 @@ td a{font-weight:600;text-decoration:none;display:block}td small{color:var(--sof
 .line2 i{display:grid;place-items:center;--logo:30px;padding:3px 0;border-radius:4px;background:linear-gradient(rgb(255 255 255/.1),transparent) var(--team);box-shadow:inset 0 0 0 1px rgb(255 255 255/.16)}
 .line2 b{font-size:19px}.line2 small{color:var(--soft);font-size:14px}.line2 strong{font:800 30px/1 "Saira Extra Condensed","Arial Narrow",Impact,sans-serif;text-align:right}.line2.won i{outline:3px solid var(--mark)}.line2.won strong{color:var(--gold)}
 
+/* finished games: the result in a box, plain logos, and the winner's name in gold */
+.over{gap:12px}.over .cardtop{align-items:center;min-height:30px}
+.verdict{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:4px;color:#fff;font-weight:600;line-height:1.2}.verdict svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.yes{background:#1a7f37}.no{background:#c62828}
+.over .line2 i{--logo:36px;padding:0;background:none;box-shadow:none}.over .line2.won i{outline:0}.over .line2.won b{color:var(--gold)}.over .line2.won strong{color:inherit}
+section>.day{font-size:18px;margin:26px 0 2px;padding:0}
+
 /* the report card's grade, green down to red in both modes */
 #team>header.in:first-child{padding-top:26px}
 .graded{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}

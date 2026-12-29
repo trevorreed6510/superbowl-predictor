@@ -504,12 +504,15 @@ const grade = ({g}) => {
   return {s, fav, tie: h === a, right: h !== a && (h > a) === (s.prob >= .5), points: 100 * (1 - ((h > a) - s.prob) ** 2), miss: (Math.abs(s.pred[0] - h) + Math.abs(s.pred[1] - a)) / 2};
 };
 
+// A finished pick's result, as a green or red box.
+const TICK = {yes: 'M2.5 8.5l3.5 3.5 7.5-8', no: 'M3.5 3.5l9 9M12.5 3.5l-9 9'};
+const verdict = right => `<span class="verdict ${right ? 'yes' : 'no'}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${TICK[right ? 'yes' : 'no']}"/></svg>${right ? 'Got it right' : 'Missed'}</span>`;
 const gameCard = (m, i) => {
   const {g, home, away} = m, T = D.teams, end = finalOf(g), L = end ? null : liveOf(g), r = grade(m), pts = end || L?.score || g.pred, homeWon = end ? end[0] > end[1] : g.prob >= .5, tie = end && end[0] === end[1];
-  const tag = end ? r ? r.tie ? 'Tie' : r.right ? 'Got it right' : 'Missed' : 'Final' : L ? dot + 'Live' : kicked(g) ? 'Kicked off' : upset(m).word;
+  const tag = end ? r ? r.tie ? 'Tie' : verdict(r.right) : 'Final' : L ? dot + 'Live' : kicked(g) ? 'Kicked off' : upset(m).word;
   const line = (t, k, won) => `<span class="line2${won && !tie && !L ? ' won' : ''}"><i style="--team:${C[t][0]}">${logo(t)}</i><b>${esc(T[t].name)}</b><small data-k>${end ? '' : L ? L.chance == null ? '' : chance(k ? 1 - L.chance : L.chance) : chance(k ? 1 - g.prob : g.prob)}</small><strong data-k${end || L ? '' : ' class="guess"'}>${pts[k]}</strong></span>`;
   const time = end ? (r ? `Predicted ${r.s.pred[1]}\u2013${r.s.pred[0]}` : 'No saved prediction') : L ? esc(L.clock) : g.tbd ? 'Time not set' : esc(new Date(g.date).toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit'}) + (g.tv ? ', ' + g.tv : ''));
-  return `<a class="card" href="#game-${esc(g.id)}" ${mark(g, 'card')} style="--i:${Math.min(i, 16)}"><span class="cardtop"><small data-k>${time}</small><small class="${/Toss|watch|right|Live/.test(tag) ? 'hot' : ''}">${tag}</small></span>${line(away, 1, !homeWon)}${line(home, 0, homeWon)}${L ? `<small class="soft">Predicted ${saidScore(g)}. Live odds from ESPN.</small>` : end ? '' : `<small class="soft${kicked(g) ? '' : ' hide'}">${kicked(g) ? 'Predicted score. The real score hasn\'t loaded.' : 'Predicted score'}</small>`}</a>`;
+  return `<a class="card${end ? ' over' : ''}" href="#game-${esc(g.id)}" ${mark(g, 'card')} style="--i:${Math.min(i, 16)}"><span class="cardtop"><small data-k>${time}</small><small class="${/Toss|watch|Live/.test(tag) ? 'hot' : ''}">${tag}</small></span>${line(away, 1, !homeWon)}${line(home, 0, homeWon)}${L ? `<small class="soft">Predicted ${saidScore(g)}. Live odds from ESPN.</small>` : end ? '' : `<small class="soft${kicked(g) ? '' : ' hide'}">${kicked(g) ? 'Predicted score. The real score hasn\'t loaded.' : 'Predicted score'}</small>`}</a>`;
 };
 
 const weekView = key => {
@@ -543,11 +546,16 @@ const reportView = () => {
   }
   const hit = judged.length ? judged.filter(m => m.r.right).length / judged.length : 0, best = [...done].sort((a, b) => a.r.miss - b.r.miss)[0], shock = done.filter(m => !m.r.right && !m.r.tie).sort((a, b) => b.r.fav - a.r.fav)[0];
   const weeks = [...new Set(done.map(m => weekKey(m.g)))].map(k => done.filter(m => weekKey(m.g) === k));
+  // Newest day first, each with its own record. A round played on one day doesn't need one.
+  const byDay = ms => {
+    const days = [...new Set(ms.map(dayOf))], cards = list => `<div class="cards">${list.map(gameCard).join('')}</div>`;
+    return days.length < 2 ? cards(ms) : days.map(d => { const list = ms.filter(m => dayOf(m) === d); return `<h3 class="day">${esc(d)}</h3><p class="soft">${rec(list)}, off by ${avg(list, m => m.r.miss).toFixed(1)} points a team.</p>${cards(list)}`; }).join('');
+  };
   const end = m => finalOf(m.g), loser = m => m.r.s.prob >= .5 ? m.home : m.away, final = m => `${T[m.away].name} ${end(m)[1]}, ${T[m.home].name} ${end(m)[0]}`;
   $('team').innerHTML = head(`${told}${done.length < 30 ? ` With only ${done.length} game${done.length > 1 ? 's' : ''} so far, this can swing a lot.` : ''}`)
     + `<section class="in"><div class="odds">${[[rec(done), 'Picks, right and wrong'], [judged.length ? pct(hit) : 'n/a', 'Winners picked'], [avg(done, m => m.r.miss).toFixed(1), 'Points off per team'], [done.length, `Game${done.length > 1 ? 's' : ''} graded`]].map(([v, l]) => `<div><span class="big">${v}</span><span>${l}</span></div>`).join('')}</div><p class="soft note">${past}</p>${letter && fold('grade', 'How the grade works', `${pts.toFixed(1)} points a pick`, `<ul class="scale">${GRADES.map(([l, , range]) => `<li${l === letter ? ' class="mine" aria-current="true"' : ''}><span class="grade g${l}">${l}</span><small>${range}</small></li>`).join('')}</ul><p class="soft">Each pick earns up to 100 points for being right and for how sure it was. A 70% pick earns 91 if it wins and 51 if it loses. Guessing 50% every time earns 75, so anything lower is an F. Betting lines averaged 79 on past seasons, which is a B. The grade changes as each game ends. Ties don't count.</p>`, 3)}</section>
 ${done.length < 5 ? '' : `<section class="in"><h2>Best and worst</h2><div class="two"><div><h3>Closest score</h3><p>${esc(final(best))}. The model said ${best.r.s.pred[1]}\u2013${best.r.s.pred[0]}. <a href="#game-${esc(best.g.id)}">See the recap</a></p></div><div><h3>Biggest upset</h3><p>${shock ? `${esc(final(shock))}. The model gave the ${esc(T[loser(shock)].name)} ${an(shock.r.fav)} chance. <a href="#game-${esc(shock.g.id)}">See the recap</a>` : 'None yet. Every pick has been right.'}</p></div></div></section>`}`
-    + weeks.map(ms => `<section class="in"><h2>${esc(roundName(ms[0].g))}</h2><p class="soft">${rec(ms)}, off by ${avg(ms, m => m.r.miss).toFixed(1)} points a team.</p><div class="cards">${ms.map(gameCard).join('')}</div></section>`).join('');
+    + weeks.map(ms => `<section class="in"><h2>${esc(roundName(ms[0].g))}</h2><p class="soft">${rec(ms)}, off by ${avg(ms, m => m.r.miss).toFixed(1)} points a team.</p>${byDay(ms)}</section>`).join('');
 };
 
 const gameView = m => {
