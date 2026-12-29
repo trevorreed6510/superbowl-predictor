@@ -3,9 +3,9 @@
 /* Position groups in the lineup, shared by offense and defense. Both lines use --ink. Yellow is kept for injuries. */
 --qb:#ff4d45;--backs:#4cc25a;--wide:#4a90ff}
 /* Light mode. --gold is for words and thin lines, --mark for solid gold, so both stay readable. */
-.light{color-scheme:light;--bg:#faf9f5;--line:#dcd9cf;--dim:#e6e3da;--ink:#17171a;--soft:#5b5850;--gold:#7d5500;--mark:#eba900;--card:#efede6;--card2:#e4e1d7;--edge:#8f8b80;--mute:#96938a;--red:#c4261d;--blue:#1f56c4;--yellow:#7d5500;
---c0:#946400;--c1:#17171a;--c2:#1f62c9;--c3:#c43d28;--c4:#0b7f6a;--c5:#7443d1;--c6:#c02f7f;--c7:#4f7a10;
---qb:#c4261d;--backs:#1f7a2e;--wide:#1f56c4}
+.light{color-scheme:light;--bg:#f8f3e8;--line:#d6ccb7;--dim:#e0d7c5;--ink:#17171a;--soft:#5b5850;--gold:#7d5500;--mark:#eba900;--card:#fbf7ec;--card2:#fffdf6;--edge:#8f8b80;--mute:#96938a;--red:#c4261d;--blue:#1f56c4;--yellow:#7d5500;
+--c0:#855900;--c1:#17171a;--c2:#1f62c9;--c3:#b53420;--c4:#0a6f5d;--c5:#7443d1;--c6:#b02773;--c7:#466d0d;
+--qb:#c4261d;--backs:#1a6b27;--wide:#1f56c4}
 /* On a team's color, words stay light in both modes. */
 .tile,.hero,.match a,.club,.fan{--ink:#f6f4ee;--soft:#d8d6cf;--gold:#f7b718}
 *{box-sizing:border-box;min-width:0}
@@ -175,6 +175,25 @@ section>.day{font-size:18px;margin:26px 0 2px;padding:0}
 .grade{display:inline-grid;place-items:center;flex:none;width:58px;height:58px;border-radius:8px;background:var(--g);color:#17130a;font:800 44px/1 "Saira Extra Condensed","Arial Narrow",Impact,sans-serif}
 .gA{--g:#3fb950}.gB{--g:#a5c93d}.gC{--g:#f2c12e}.gD{--g:#f08a3c}.gF{--g:#f0564a}
 .scale{list-style:none;padding:0;margin:4px 0 14px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:560px;text-align:center}.scale .grade{width:100%;height:40px;font-size:28px}.scale small{display:block;margin-top:8px;color:var(--soft);font-size:14px;line-height:1.2}.scale .mine .grade{outline:3px solid var(--ink);outline-offset:2px}.scale .mine small{color:var(--ink);font-weight:600}
+
+/* Light mode is printed paper: grain on the page, and cards, tiles and buttons shaded as if they sit on it. Dark mode stays flat. */
+.light{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .27 0 0 0 0 .14 0 0 0 .95 -.38'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+--lift:0 0 0 1px rgb(92 68 30/.13),0 1px 1px rgb(255 255 255/.9) inset,0 1px 2px rgb(74 52 18/.16),0 6px 14px -4px rgb(74 52 18/.24);
+--high:0 0 0 1px rgb(92 68 30/.16),0 1px 1px rgb(255 255 255/.9) inset,0 3px 5px rgb(74 52 18/.16),0 14px 24px -6px rgb(74 52 18/.32);
+--inked:inset 0 0 0 1px rgb(0 0 0/.14),inset 0 1px 0 rgb(255 255 255/.38),inset 0 -10px 16px -10px rgb(0 0 0/.42),0 1px 2px rgb(74 52 18/.3),0 5px 10px -3px rgb(74 52 18/.36)}
+.light body{background:var(--grain),radial-gradient(130% 620px at 50% 0,#fffaf0,transparent) no-repeat,var(--bg)}
+/* The top bar, with yard-line hash marks along its edge. */
+.light .site{position:relative;border-color:#bfb094;background:linear-gradient(rgb(255 255 255/.62),rgb(226 213 186/.42));box-shadow:0 1px 0 rgb(255 255 255/.8),0 6px 14px -8px rgb(74 52 18/.4)}
+.light .site::after{content:"";position:absolute;inset:auto 0 0;height:6px;background:repeating-linear-gradient(90deg,rgb(92 68 30/.34) 0 1px,transparent 1px 14px);pointer-events:none}
+.light section+section{box-shadow:inset 0 1px 0 rgb(255 255 255/.75)}
+.light :is(.card,.games a){background:linear-gradient(rgb(255 255 255/.72),rgb(255 252 244/.45)),var(--grain),#fffdf7;box-shadow:var(--lift);transition:transform .2s var(--ease),box-shadow .2s}
+.light :is(.card,.games a):hover{box-shadow:var(--high)}
+.light :is(.tile,.match a,.club,.line2 i,.score>b:first-child){box-shadow:var(--inked)}.light .over .line2 i{box-shadow:none}
+.light :is(.grade,.verdict,.res,.form a){box-shadow:inset 0 1px 0 rgb(255 255 255/.4),inset 0 -6px 9px -6px rgb(0 0 0/.3),0 1px 3px rgb(74 52 18/.4)}
+.light :is(select,#mode,.star,#chips button,#reset,.weeks a,#tolive){background-color:#fbf6ea;background-image:linear-gradient(#fffefa,#f0e7d3);box-shadow:inset 0 1px 0 #fff,0 1px 2px rgb(74 52 18/.22)}
+.light :is(.hero,.fan){background-image:linear-gradient(rgb(255 255 255/.13),transparent 45%,rgb(0 0 0/.2))!important;box-shadow:inset 0 1px 0 rgb(255 255 255/.25),0 8px 16px -8px rgb(74 52 18/.5)}
+.light :is(.track,.odd){box-shadow:inset 0 1px 2px rgb(74 52 18/.35)}
+.light :is(h1,h2,.big){text-shadow:0 1px 0 rgb(255 255 255/.8)}.light .hero :is(h1,h2,.big){text-shadow:none}
 
 /* sections that start closed */
 .fold{border-top:1px solid var(--line);margin-top:14px}section>.fold:only-child{border:0;margin-block:-12px}
