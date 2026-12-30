@@ -1,10 +1,10 @@
 {
- "updated": "2026-12-29T07:48-06:00",
+ "updated": "2026-12-30T07:44-06:00",
  "season": 2026,
  "seasonOver": false,
  "runs": 40000,
  "edge": 1.1,
- "prev": "2026-12-28",
+ "prev": "2026-12-29",
  "weekAgo": "2026-12-22",
  "teams": {
   "BUF": {
@@ -18,9 +18,9 @@
    "rating": 6.6,
    "playoffs": 1.0,
    "conf_odds": 0.3549,
-   "title": 0.1844,
-   "week": 0.0206,
-   "day": -0.0003,
+   "title": 0.1842,
+   "week": 0.0204,
+   "day": -0.0002,
    "place": 2,
    "moved": [
     0,
@@ -50,7 +50,7 @@
     "goal": "title",
     "since": "2026-12-22",
     "from": 0.1641,
-    "to": 0.1844,
+    "to": 0.1842,
     "games": [
      [
       "DEN",
@@ -65,11 +65,11 @@
      ],
      [
       "others",
-      -0.011
+      -0.0109
      ],
      [
       "rating",
-      0.0059
+      0.0057
      ],
      [
       "quarterbacks",
@@ -91,7 +91,7 @@
    "conf_odds": 0.2359,
    "title": 0.1252,
    "week": 0.0046,
-   "day": -0.0027,
+   "day": 0.0,
    "place": 5,
    "moved": [
     0,
@@ -136,7 +136,7 @@
      ],
      [
       "others",
-      -0.0028
+      -0.0029
      ],
      [
       "rating",
@@ -162,7 +162,7 @@
    "conf_odds": 0.0804,
    "title": 0.0334,
    "week": -0.0141,
-   "day": -0.0004,
+   "day": 0.0,
    "place": 6,
    "moved": [
     0,
@@ -388,9 +388,9 @@
    "rating": 3.6,
    "playoffs": 0.9958,
    "conf_odds": 0.0967,
-   "title": 0.0431,
-   "week": 0.0105,
-   "day": 0.0002,
+   "title": 0.0432,
+   "week": 0.0106,
+   "day": 0.0001,
    "place": 9,
    "moved": [
     0,
@@ -442,7 +442,7 @@
    "conf_odds": 0.1328,
    "title": 0.067,
    "week": 0.01,
-   "day": 0.0003,
+   "day": 0.0,
    "place": 8,
    "moved": [
     0,
@@ -492,12 +492,12 @@
    "rating": 0.3,
    "playoffs": 0.7983,
    "conf_odds": 0.022,
-   "title": 0.0072,
-   "week": -0.0022,
-   "day": 0.0006,
+   "title": 0.0073,
+   "week": -0.0021,
+   "day": 0.0001,
    "place": 12,
    "moved": [
-    1,
+    0,
     0
    ],
    "root": {
@@ -570,9 +570,9 @@
    "rating": 0.8,
    "playoffs": 0.8492,
    "conf_odds": 0.0689,
-   "title": 0.0321,
-   "week": -0.0102,
-   "day": 0.005,
+   "title": 0.0322,
+   "week": -0.0101,
+   "day": 0.0001,
    "place": 17,
    "moved": [
     0,
@@ -650,7 +650,7 @@
    "conf_odds": 0.0083,
    "title": 0.0027,
    "week": -0.0016,
-   "day": -0.0002,
+   "day": 0.0,
    "place": 16,
    "moved": [
     0,
@@ -732,10 +732,10 @@
    "conf": "NFC",
    "rating": 6.7,
    "playoffs": 1.0,
-   "conf_odds": 0.3454,
-   "title": 0.1861,
-   "week": -0.0233,
-   "day": -0.0013,
+   "conf_odds": 0.3457,
+   "title": 0.1862,
+   "week": -0.0232,
+   "day": 0.0001,
    "place": 1,
    "moved": [
     0,
@@ -750,7 +750,7 @@
       "SF",
       "PHI",
       0.9602,
-      0.43
+      0.4303
      ]
     ]
    },
@@ -758,7 +758,7 @@
     "goal": "title",
     "since": "2026-12-22",
     "from": 0.2113,
-    "to": 0.1861,
+    "to": 0.1862,
     "games": [
      [
       "KC",
@@ -769,15 +769,15 @@
     "parts": [
      [
       "own",
-      -0.0166
+      -0.0165
      ],
      [
       "others",
-      0.0091
+      0.0092
      ],
      [
       "rating",
-      -0.0178
+      -0.0177
      ],
      [
       "quarterbacks",
@@ -796,21 +796,21 @@
    "conf": "NFC",
    "rating": 2.3,
    "playoffs": 1.0,
-   "conf_odds": 0.0735,
-   "title": 0.0314,
-   "week": 0.0078,
-   "day": 0.0007,
+   "conf_odds": 0.0736,
+   "title": 0.0313,
+   "week": 0.0077,
+   "day": -0.0001,
    "place": 11,
    "moved": [
-    1,
-    1
+    0,
+    0
    ],
    "root": null,
    "why": {
     "goal": "title",
     "since": "2026-12-22",
     "from": 0.0239,
-    "to": 0.0314,
+    "to": 0.0313,
     "games": [
      [
       "PIT",
@@ -821,11 +821,11 @@
     "parts": [
      [
       "own",
-      0.0018
+      0.0019
      ],
      [
       "others",
-      -0.0019
+      -0.002
      ],
      [
       "rating",
@@ -848,10 +848,10 @@
    "conf": "NFC",
    "rating": 5.3,
    "playoffs": 1.0,
-   "conf_odds": 0.2011,
-   "title": 0.1066,
-   "week": 0.0026,
-   "day": -0.0019,
+   "conf_odds": 0.1999,
+   "title": 0.1062,
+   "week": 0.0022,
+   "day": -0.0004,
    "place": 3,
    "moved": [
     0,
@@ -865,14 +865,14 @@
       "401873169",
       "CHI",
       "DET",
-      0.0904,
+      0.0903,
       0.0
      ],
      [
       "401873170",
       "PHI",
       "SF",
-      0.3503,
+      0.3501,
       0.0241
      ]
     ]
@@ -919,10 +919,10 @@
    "conf": "NFC",
    "rating": 4.2,
    "playoffs": 1.0,
-   "conf_odds": 0.1223,
-   "title": 0.0567,
-   "week": 0.0033,
-   "day": 0.0026,
+   "conf_odds": 0.1211,
+   "title": 0.0563,
+   "week": 0.0029,
+   "day": -0.0004,
    "place": 4,
    "moved": [
     0,
@@ -951,7 +951,7 @@
    "why": {
     "goal": "playoffs",
     "since": "2026-12-22",
-    "from": 0.9909,
+    "from": 0.9907,
     "to": 1.0,
     "games": [
      [
@@ -963,7 +963,7 @@
     "parts": [
      [
       "own",
-      0.0091
+      0.0093
      ],
      [
       "others",
@@ -1122,10 +1122,10 @@
    "conf": "NFC",
    "rating": 3.0,
    "playoffs": 0.9747,
-   "conf_odds": 0.0992,
-   "title": 0.0483,
-   "week": -0.0161,
-   "day": -0.001,
+   "conf_odds": 0.0989,
+   "title": 0.0482,
+   "week": -0.0162,
+   "day": -0.0001,
    "place": 10,
    "moved": [
     0,
@@ -1200,10 +1200,10 @@
    "conf": "NFC",
    "rating": 5.1,
    "playoffs": 0.9521,
-   "conf_odds": 0.1227,
-   "title": 0.0644,
-   "week": 0.0149,
-   "day": -0.0019,
+   "conf_odds": 0.1222,
+   "title": 0.0642,
+   "week": 0.0147,
+   "day": -0.0002,
    "place": 7,
    "moved": [
     0,
@@ -1232,7 +1232,7 @@
    "why": {
     "goal": "playoffs",
     "since": "2026-12-22",
-    "from": 0.7264,
+    "from": 0.7265,
     "to": 0.9521,
     "games": [
      [
@@ -1248,7 +1248,7 @@
      ],
      [
       "others",
-      0.0558
+      0.0557
      ],
      [
       "rating",
@@ -1270,15 +1270,15 @@
    "clinch": null,
    "conf": "NFC",
    "rating": -1.4,
-   "playoffs": 0.8311,
-   "conf_odds": 0.0247,
-   "title": 0.0073,
-   "week": -0.0015,
-   "day": -0.0004,
+   "playoffs": 0.8397,
+   "conf_odds": 0.0278,
+   "title": 0.0086,
+   "week": -0.0002,
+   "day": 0.0013,
    "place": 13,
    "moved": [
-    -2,
-    -1
+    0,
+    0
    ],
    "root": {
     "goal": "playoffs",
@@ -1288,23 +1288,23 @@
       "401873165",
       "NYG",
       "DAL",
-      0.9644,
-      0.7178
+      0.9662,
+      0.7254
      ],
      [
       "401873160",
       "JAX",
       "WSH",
-      0.9215,
-      0.5595
+      0.9276,
+      0.5756
      ]
     ]
    },
    "why": {
     "goal": "playoffs",
     "since": "2026-12-22",
-    "from": 0.9566,
-    "to": 0.8311,
+    "from": 0.9579,
+    "to": 0.8397,
     "games": [
      [
       "DET",
@@ -1315,15 +1315,15 @@
     "parts": [
      [
       "own",
-      -0.0166
+      -0.0165
      ],
      [
       "others",
-      -0.0973
+      -0.0953
      ],
      [
       "rating",
-      -0.0116
+      -0.0063
      ],
      [
       "quarterbacks",
@@ -1345,7 +1345,7 @@
    "conf_odds": 0.0015,
    "title": 0.0007,
    "week": -0.0045,
-   "day": 0.0001,
+   "day": 0.0,
    "place": 14,
    "moved": [
     0,
@@ -1423,7 +1423,7 @@
    "conf_odds": 0.0033,
    "title": 0.0011,
    "week": -0.0026,
-   "day": -0.0001,
+   "day": 0.0,
    "place": 15,
    "moved": [
     0,
@@ -1452,7 +1452,7 @@
    "why": {
     "goal": "playoffs",
     "since": "2026-12-22",
-    "from": 0.1305,
+    "from": 0.1306,
     "to": 0.0479,
     "games": [
      [
@@ -1464,7 +1464,7 @@
     "parts": [
      [
       "own",
-      -0.0842
+      -0.0843
      ],
      [
       "others",
@@ -1490,11 +1490,11 @@
    "clinch": null,
    "conf": "NFC",
    "rating": -1.6,
-   "playoffs": 0.1689,
-   "conf_odds": 0.0062,
-   "title": 0.0024,
-   "week": 0.0016,
-   "day": 0.0006,
+   "playoffs": 0.1603,
+   "conf_odds": 0.0058,
+   "title": 0.0022,
+   "week": 0.0014,
+   "day": -0.0002,
    "place": 18,
    "moved": [
     0,
@@ -1508,23 +1508,23 @@
       "401873160",
       "WSH",
       "JAX",
-      0.4405,
-      0.0785
+      0.4244,
+      0.0724
      ],
      [
       "401873165",
       "DAL",
       "NYG",
-      0.2822,
-      0.0356
+      0.2746,
+      0.0338
      ]
     ]
    },
    "why": {
     "goal": "playoffs",
     "since": "2026-12-22",
-    "from": 0.0435,
-    "to": 0.1689,
+    "from": 0.0421,
+    "to": 0.1603,
     "games": [
      [
       "MIN",
@@ -1535,15 +1535,15 @@
     "parts": [
      [
       "own",
-      0.0789
+      0.0764
      ],
      [
       "others",
-      0.035
+      0.0354
      ],
      [
       "rating",
-      0.0116
+      0.0063
      ],
      [
       "quarterbacks",
@@ -1722,7 +1722,7 @@
       "Caleb Williams",
       "Sam Darnold"
      ],
-     "chance": 0.3145
+     "chance": 0.3146
     },
     {
      "home": "CAR",
@@ -1745,30 +1745,30 @@
       "Bryce Young",
       "Kirk Cousins"
      ],
-     "chance": 0.417
+     "chance": 0.4136
     },
     {
      "home": "NYG",
      "away": "DET",
      "pick": "DET",
      "final": false,
-     "prob": 0.643,
-     "by": -4.8,
+     "prob": 0.629,
+     "by": -4.3,
      "pred": [
       21,
-      26
+      25
      ],
      "why": [
       -5.5,
-      -0.3,
+      0.2,
       1.1
      ],
      "id": null,
      "qbs": [
-      "J.J. McCarthy",
+      "Jameis Winston",
       "Jared Goff"
      ],
-     "chance": 0.319
+     "chance": 0.3199
     }
    ],
    "div": [
@@ -1793,7 +1793,7 @@
       "Brock Purdy",
       "Kirk Cousins"
      ],
-     "chance": 0.2853
+     "chance": 0.2846
     },
     {
      "home": "CHI",
@@ -1816,7 +1816,7 @@
       "Caleb Williams",
       "Jared Goff"
      ],
-     "chance": 0.1595
+     "chance": 0.157
     }
    ],
    "final": {
@@ -1840,7 +1840,7 @@
      "Brock Purdy",
      "Caleb Williams"
     ],
-    "chance": 0.2039
+    "chance": 0.2031
    },
    "champ": "SF"
   },
@@ -1865,7 +1865,7 @@
     "Josh Allen",
     "Brock Purdy"
    ],
-   "chance": 0.1239
+   "chance": 0.124
   }
  },
  "pairs": [
@@ -1874,28 +1874,28 @@
     "BUF",
     "SF"
    ],
-   "prob": 0.1239
+   "prob": 0.124
   },
   {
    "teams": [
     "JAX",
     "SF"
    ],
-   "prob": 0.08
+   "prob": 0.0801
   },
   {
    "teams": [
     "BUF",
     "CHI"
    ],
-   "prob": 0.0708
+   "prob": 0.0704
   },
   {
    "teams": [
     "JAX",
     "CHI"
    ],
-   "prob": 0.048
+   "prob": 0.0478
   },
   {
    "teams": [
@@ -2500,6 +2500,48 @@
     "TB": 0.0,
     "TEN": 0.0,
     "WSH": 0.0024
+   }
+  },
+  {
+   "date": "2026-12-30",
+   "matchup": [
+    "BUF",
+    "SF"
+   ],
+   "pick": "SF",
+   "title": {
+    "ARI": 0.0,
+    "ATL": 0.0,
+    "BAL": 0.0,
+    "BUF": 0.1842,
+    "CAR": 0.0313,
+    "CHI": 0.1062,
+    "CIN": 0.0432,
+    "CLE": 0.0027,
+    "DAL": 0.0,
+    "DEN": 0.0334,
+    "DET": 0.0563,
+    "GB": 0.0011,
+    "HOU": 0.0,
+    "IND": 0.0,
+    "JAX": 0.1252,
+    "KC": 0.067,
+    "LAC": 0.0,
+    "LAR": 0.0007,
+    "LV": 0.0,
+    "MIA": 0.0,
+    "MIN": 0.0482,
+    "NE": 0.0322,
+    "NO": 0.0,
+    "NYG": 0.0086,
+    "NYJ": 0.0,
+    "PHI": 0.0,
+    "PIT": 0.0073,
+    "SEA": 0.0642,
+    "SF": 0.1862,
+    "TB": 0.0,
+    "TEN": 0.0,
+    "WSH": 0.0022
    }
   }
  ]
